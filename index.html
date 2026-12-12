@@ -20,6 +20,17 @@ h2{font-size:28px;line-height:1.1;margin:0 0 12px;font-weight:600}
 .lede{color:var(--mute);margin:0;max-width:68ch}
 [hidden]{display:none!important}
 .tabs{display:flex;flex-wrap:wrap;gap:2px 4px;margin-top:16px;border-bottom:2px solid var(--line)}
+.brk{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px}
+.brk .col{display:flex;flex-direction:column;min-width:170px;flex:1}
+.brk .cb{display:flex;flex-direction:column;justify-content:space-around;flex:1;gap:8px}
+.brk h3{font:600 13px Barlow;color:var(--mute);margin:0 0 4px;text-align:center;text-transform:uppercase;letter-spacing:.04em}
+.mt{border:1px solid var(--line);border-radius:6px;background:var(--card);font-size:13px;cursor:pointer}
+.mt:hover{border-color:var(--acc)}
+.mt div{display:flex;justify-content:space-between;gap:6px;padding:3px 7px}
+.mt div+div{border-top:1px solid var(--line)}
+.mt .w{font-weight:700}.mt .n{color:var(--mute);font-size:11px;padding:1px 7px 3px;display:block}
+.mt.sel{border-color:var(--acc);box-shadow:0 0 0 2px color-mix(in srgb,var(--acc) 35%,transparent)}
+.mt.champ{border-color:var(--acc)}
 .tabs a.xsite{margin-left:auto}
 .tabs a{font:600 17px "Barlow Condensed";color:var(--mute);text-decoration:none;padding:7px 11px;border-bottom:3px solid transparent;margin-bottom:-2px;min-height:38px;white-space:nowrap;border-radius:4px 4px 0 0}
 .tabs a:hover{color:var(--ink);background:color-mix(in srgb,var(--ink) 4%,transparent)}
@@ -117,13 +128,13 @@ footer{color:var(--mute);font-size:13px}
 @media(max-width:760px){.pick,.teams,.grid2{grid-template-columns:minmax(0,1fr)}.vs{padding:0;text-align:center}.tm.b{grid-template-columns:minmax(0,1fr) auto;text-align:left}.tm.b .sc{order:0}.facts,.facts.six{grid-template-columns:repeat(2,minmax(0,1fr))}table{font-size:13px}.efig{height:320px}}
 </style>
 <script>/* bump DATA_V whenever a .json data file changes, so browsers fetch the new copy */
-const DATA_V='20261212a';</script>
+const DATA_V='20261212b';</script>
 </head>
 <body>
 <header class="band" style="padding-bottom:0"><div class="wrap">
 <h1 id="h1">Any team, any season, one pitch</h1>
 <p class="lede" id="lede"></p>
-<nav class="tabs" aria-label="Views"><a href="#sim">Head to head</a><a href="#elo">Elo by team</a><a href="#team">Team history</a><a href="#season">Year</a><a href="#titles">Titles</a><a href="#upsets">Upsets</a><a href="#ratings">TV ratings</a><a class="xsite" href="https://zachzc3.github.io/soccer-cross-era-sim/">Club soccer ↗</a></nav>
+<nav class="tabs" aria-label="Views"><a href="#sim">Head to head</a><a href="#elo">Elo by team</a><a href="#team">Team history</a><a href="#season">Year</a><a href="#worldcup">World Cup</a><a href="#titles">Titles</a><a href="#upsets">Upsets</a><a href="#ratings">TV ratings</a><a class="xsite" href="https://zachzc3.github.io/soccer-cross-era-sim/">Club soccer ↗</a></nav>
 </div></header>
 
 <!-- ============ HEAD TO HEAD ============ -->
@@ -261,6 +272,17 @@ const DATA_V='20261212a';</script>
 <div class="card"><h2>Most titles</h2><div class="scroll"><table class="click" id="tiCount"></table></div></div></div>
 </div></main>
 
+<!-- ============ WORLD CUP ============ -->
+<main class="band" style="padding-top:0" id="vWC" hidden><div class="wrap">
+<div class="ectl"><div><label for="wcY">World Cup</label><select id="wcY" style="width:auto"></select></div><button id="wcPrev" aria-label="Previous World Cup">◀</button><button id="wcNext" aria-label="Next World Cup">▶</button><div><label>Map</label><div class="seg" id="wcAll"><button data-v="e" aria-pressed="true">This World Cup</button><button data-v="a" aria-pressed="false">Every World Cup</button></div></div></div>
+<section class="board" style="margin-top:16px"><div class="thead" id="wcHead"></div><div class="facts six" id="wcFacts"></div></section>
+<div class="card" style="margin-top:20px" id="wcBrkCard"><h2>Knockout bracket</h2><div class="brk" id="wcBrk"></div><p class="note" id="wcBrkNote"></p></div>
+<div class="mapfig" style="margin-top:20px"><svg id="wcMap" viewBox="0 0 960 500" role="img" aria-label="Map of World Cup grounds"></svg><div class="tip" id="wcTip" hidden></div></div>
+<p class="note" id="wcMapNote" style="margin-top:8px"></p>
+<div class="card" id="wcVen" style="margin-top:14px"><h2>Grounds</h2><div class="scroll" style="max-height:420px;overflow-y:auto"><table class="click" id="wcVenTbl"></table></div></div>
+<div class="card" style="margin-top:20px"><h2 id="wcGamesH">Every game</h2><div class="scroll" style="max-height:620px;overflow-y:auto"><table id="wcGames"></table></div><p class="note">Win / draw chance is the first-named team's pregame chance from both teams' Elo going in, with home field for the host. The data names each game's city; where a city had more than one ground that year, the game is listed under the city's grounds together.</p></div>
+</div></main>
+
 <!-- ============ UPSETS ============ -->
 <main class="band" style="padding-top:0" id="vUp" hidden><div class="wrap">
 <div class="ectl"><div hidden><label>Teams</label><div class="seg" id="uMode"><button data-v="c" aria-pressed="true">Clubs</button><button data-v="n" aria-pressed="false">National teams</button></div></div><div><label for="uKind">Games</label><select id="uKind" style="width:auto"></select></div><div><label for="uSpan">Since</label><select id="uSpan" style="width:auto"><option value="0">All years</option><option value="1945">1945</option><option value="1992">1992</option><option value="2010">2010</option></select></div><div class="grow" style="flex:0 1 300px"><label for="uTeam">Team</label><select id="uTeam"></select></div></div>
@@ -336,8 +358,8 @@ Promise.all([J('meta.json'),nations()]).then(([m])=>{
   init();
 }).catch(e=>{$('status').textContent='Could not load the data: '+e.message;console.error(e)});
 
-const VIEWS={sim:'vSim',elo:'vElo',team:'vTeam',season:'vSeason',ratings:'vRat',titles:'vTit',upsets:'vUp'};
-const H1={sim:'Any national team, any year, one pitch',elo:'Elo by team, every international since 1872',team:'Team history',season:'One year, game by game',ratings:'TV audiences',titles:'Titles',upsets:'Biggest upsets'};
+const VIEWS={sim:'vSim',elo:'vElo',team:'vTeam',season:'vSeason',worldcup:'vWC',ratings:'vRat',titles:'vTit',upsets:'vUp'};
+const H1={worldcup:'World Cups',sim:'Any national team, any year, one pitch',elo:'Elo by team, every international since 1872',team:'Team history',season:'One year, game by game',ratings:'TV audiences',titles:'Titles',upsets:'Biggest upsets'};
 let LEDE={};
 function route(){
   const parts=location.hash.slice(1).split('/');let v=parts[0]||'sim';if(!VIEWS[v])v='sim';
@@ -346,7 +368,7 @@ function route(){
   for(const [k,id] of Object.entries(VIEWS))$(id).hidden=k!==v;
   for(const a of document.querySelectorAll('.tabs a'))a.getAttribute('href')==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');
   $('h1').textContent=H1[v];$('lede').textContent=LEDE[v];
-  ({sim:routeSim,elo:routeElo,team:routeTeam,season:routeSeason,ratings:routeTV,titles:routeTit,upsets:routeUp})[v](parts.slice(1));
+  ({sim:routeSim,elo:routeElo,team:routeTeam,season:routeSeason,worldcup:routeWC,ratings:routeTV,titles:routeTit,upsets:routeUp})[v](parts.slice(1));
 }
 function go(h){if(location.hash==='#'+h)route();else location.hash=h}
 function init(){
@@ -354,13 +376,14 @@ function init(){
   elo:'Up to three national teams, game by game, through every international since 1872.',
   team:'Every year of a national team: record, goals, Elo and titles.',
   season:'Every international of one team’s year, with the pregame odds.',
+  worldcup:'Every World Cup: the knockout bracket, every game, and the grounds on a map.',
   ratings:'The most-watched football broadcasts in each country, from the national ratings lists.',
   titles:'The champions of the World Cup, Euros, Copa América, Africa Cup of Nations, Asian Cup and Gold Cup.',
   upsets:'The internationals Elo was surest about, and got wrong.'};
   const N=M.nations;$('mGames').textContent=N.games.toLocaleString();$('mTeams').textContent=N.teams.toLocaleString();$('mH').textContent=N.HFA;
   $('mC').textContent=M.c;$('mT').textContent=N.Tmodern.toFixed(2);
   $('thru').textContent=`Data runs through ${new Date(N.lastDate+'T12:00').toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})}.`;
-  setupSim();setupElo();setupTeam();setupSeason();setupTV();setupTit();setupUp();
+  setupSim();setupElo();setupTeam();setupSeason();setupWC();setupTV();setupTit();setupUp();
   addEventListener('hashchange',route);route();
   addEventListener('resize',()=>{clearTimeout(window._rz);window._rz=setTimeout(()=>{if(!$('vElo').hidden)drawElo();if(!$('vSim').hidden&&lastSim)drawHist(lastSim)},150)});
 }
@@ -896,7 +919,7 @@ async function routeTit(p){
     note='Champion = top of the table from the results (points, then goal difference and goals). Titles decided by point deductions or stripped afterwards (Juventus 2004–05 and 2005–06, Marseille 1992–93) follow the results here.'}
   else if(k==='ec'||k==='uc'){const c=k==='ec'?1:2;for(const f of CL.finals){if(f[0]!==c||!realFinal(f))continue;const w=finalWinner(f);const r=w!=null&&w<NT?SX[w+'|'+f[1]]:null;rows.push({s:f[1],lab:sLab(f[1]),ti:w,r,e:r?eraE(r):null,txt:`${tn(f[2])} ${f[4]}–${f[5]}${f[6]===1?' aet':f[6]===2?' (pens)':''} ${tn(f[3])}`,h:w!=null&&w<NT?`season/c/${CL.teams[w].id}/${f[1]}`:''});if(w!=null)count[w]=(count[w]||0)+1}
     note=k==='ec'?'Finals with at least one big-five club; a shootout winner is noted by hand where the score is level.':'Single-match finals with a big-five club (from 1997–98; the earlier finals were two-legged and are not picked out here).'}
-  else{await nations();const tid=NA.tours.indexOf(TIT[k]);for(const c of NA.champs){if(c[0]!==tid)continue;rows.push({s:c[1],lab:String(c[1]),ni:c[2],e:(NX[c[2]+'|'+c[1]]||[])[8],txt:`beat ${nName(c[3],c[1])}${c[4]?' (final group)':' in the final'}`,h:`season/n/${slug(NA.names[c[2]])}/${c[1]}`});count['n'+c[2]]=(count['n'+c[2]]||0)+1}
+  else{await nations();const tid=NA.tours.indexOf(TIT[k]);for(const c of NA.champs){if(c[0]!==tid)continue;rows.push({s:c[1],lab:String(c[1]),ni:c[2],e:(NX[c[2]+'|'+c[1]]||[])[8],txt:`beat ${nName(c[3],c[1])}${c[4]?' (final group)':' in the final'}`,h:k==='wc'?`worldcup/${c[1]}`:`season/n/${slug(NA.names[c[2]])}/${c[1]}`});count['n'+c[2]]=(count['n'+c[2]]||0)+1}
     note='The winner of each edition’s last match, or the leader of a final round-robin; editions are named for the year they began. Elo is the champion’s at the end of that year.'}
   rows.sort(byE?(a,b)=>(b.e||0)-(a.e||0):(a,b)=>b.s-a.s);
   $('tiH').textContent=$('tiK').selectedOptions[0].textContent;$('tiNote').textContent=note;
@@ -905,6 +928,91 @@ async function routeTit(p){
   const cs=Object.entries(count).sort((a,b)=>b[1]-a[1]);
   $('tiCount').innerHTML=`<thead><tr><th class="l">Team</th><th>Titles</th></tr></thead><tbody>${cs.map(([key,n])=>{const isN=key[0]==='n',i=isN?+key.slice(1):+key;return `<tr data-h="${isN?'team/n/'+slug(NA.names[i]):i<NT?'team/c/'+CL.teams[i].id:''}"><td class="l">${isN?esc(NA.names[i]):sw(i)+esc(tn(i))}</td><td>${n}</td></tr>`}).join('')}</tbody>`;
 }
+
+/* ---------------- world cup ---------------- */
+let WCD=null,WCG=null,wcSel=null;
+function wcGeo(){if(!WCG)WCG=Promise.all([window.topojson?0:loadScript('https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js'),window.d3?0:loadScript('https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js'),J('world.json')]).then(([,,w])=>{
+  const land=topojson.feature(w,w.objects.countries);const proj=d3.geoNaturalEarth1().fitExtent([[6,6],[954,494]],{type:'Sphere'});const pth=d3.geoPath(proj);
+  return{proj,svg:land.features.map(f=>pth(f)).filter(Boolean).map(d=>`<path d="${d}" fill="var(--bg)" stroke="var(--line)" stroke-width=".7"/>`).join('')}});return WCG}
+function setupWC(){
+  $('wcY').onchange=()=>go('worldcup/'+$('wcY').value);
+  const step=d=>{const ys=WCD.eds.map(e=>e.y),i=ys.indexOf(+$('wcY').value)+d;if(i>=0&&i<ys.length)go('worldcup/'+ys[i])};
+  $('wcPrev').onclick=()=>step(-1);$('wcNext').onclick=()=>step(1);
+  seg('wcAll',()=>{wcSel=null;drawWCMap(true)});
+  $('wcBrk').onclick=e=>{const m=e.target.closest('.mt[data-g]');if(m)wcPick(+m.dataset.g.split(',')[0])};
+  $('wcVenTbl').onclick=e=>{const tr=e.target.closest('tr[data-v]');if(tr)wcVenue(+tr.dataset.v)};
+}
+let WCE=null,WCST=null;
+async function routeWC(p){
+  if(!WCD){$('wcHead').textContent='Loading…';WCD=await J('worldcup.json');$('wcY').innerHTML=[...WCD.eds].reverse().map(e=>`<option value="${e.y}">${e.y} · ${esc(e.host)}</option>`).join('')}
+  const e=WCD.eds.find(x=>x.y===+p[0])||WCD.eds[WCD.eds.length-1];WCE=e;wcSel=null;$('wcY').value=e.y;
+  const G=e.games,y=e.y,nm=i=>nName(i,y),nl=i=>nlink(i,y);
+  // stage of each game
+  WCST=G.map(()=>e.y===1950?'Final round':'Group stage');
+  const walk=(n,d)=>{if(!n||n.bye!=null)return;for(const i of n.g)WCST[i]=e.rounds[d-1]+(n.g.length>1&&i===n.g[0]?' (drawn, replayed)':'');for(const k of n.k)walk(k,d-1)};
+  walk(e.bracket,e.R);if(e.third!=null)WCST[e.third]='Third place';
+  if(e.y===1974||e.y===1978)G.forEach((g,i)=>{if(WCST[i]==='Group stage'&&i>=24)WCST[i]='Second group stage'});
+  if(e.y===1982)G.forEach((g,i)=>{if(WCST[i]==='Group stage'&&i>=36)WCST[i]='Second group stage'});
+  const win=g=>g[3]!==g[4]?(g[3]>g[4]?g[1]:g[2]):g[5]===1?g[1]:g[5]===2?g[2]:null;
+  const fin=G[G.length-1],champ=e.y===1950?NA.champs.find(c=>NA.tours[c[0]]==='FIFA World Cup'&&c[1]===1950)[2]:win(fin);
+  const goals=G.reduce((a,g)=>a+g[3]+g[4],0),ne=new Set(G.flatMap(g=>[g[1],g[2]])).size;
+  $('wcHead').innerHTML=`${e.y} World Cup<small>${esc(e.host)} · champion ${nl(champ)}</small>`;
+  const finTxt=e.y===1950?'Final round':`${fin[3]}–${fin[4]} v ${nm(win(fin)===fin[1]?fin[2]:fin[1])}${fin[5]?' p':''}`.replace(/^(\d+)–(\d+)/,(m,a,b)=>win(fin)===fin[1]?`${a}–${b}`:`${b}–${a}`);
+  $('wcFacts').innerHTML=[[nm(champ),'Champion'],[finTxt,e.y===1950?'Format':'Final'],[ne,'Teams'],[G.length,'Games'],[`${goals} (${(goals/G.length).toFixed(2)})`,'Goals (per game)'],[e.venues.length,'Grounds']].map(([v,k])=>`<div><b>${esc(String(v))}</b><span>${k}</span></div>`).join('');
+  // bracket
+  $('wcBrkCard').hidden=!e.R;$('wcBrk').innerHTML='';
+  if(e.R){
+    const cols=[];const lay=(n,d)=>{if(d<1)return;(cols[d]=cols[d]||[]).push(n);for(let j=0;j<2;j++)lay(n&&n.k?n.k[j]:null,d-1)};lay(e.bracket,e.R);
+    const box=n=>{if(!n)return'<div style="visibility:hidden" class="mt"><div>–</div><div>–</div></div>';if(n.bye!=null)return `<div class="mt"><div class="w"><span>${esc(nm(n.bye))}</span><span>bye</span></div><div><span class="n">opponent withdrew</span></div></div>`;
+      const g=G[n.g[n.g.length-1]],first=G[n.g[0]],rep=n.g.length>1;
+      const row=t=>{const h=g[1]===t,sc=h?g[3]:g[4],pen=g[5]&&((g[5]===1)===h);const fs=rep?(first[1]===t?first[3]:first[4])+', ':'';return `<div class="${n.w===t?'w':''}"><span>${esc(nm(t))}</span><span>${fs}${sc}${pen?' p':''}</span></div>`};
+      return `<div class="mt${n===e.bracket?' champ':''}" data-g="${n.g.join(',')}" title="${esc(WCST[n.g[n.g.length-1]])}">${row(g[1])}${row(g[2])}</div>`};
+    let h='';for(let d=1;d<=e.R;d++)h+=`<div class="col"><h3>${e.rounds[d-1]}</h3><div class="cb">${cols[d].map(box).join('')}${d===e.R&&e.third!=null?`<h3 style="margin-top:14px">Third place</h3>${box({g:[e.third],w:win(G[e.third]),k:[]})}`:''}</div></div>`;
+    $('wcBrk').innerHTML=h;
+    $('wcBrkNote').textContent=(e.y===1974||e.y===1978?'The knockout stage was only the final: the last eight played two groups of four, whose winners met in the final. ':e.y===1982?'The last twelve played four groups of three; the group winners met in the semi-finals. ':'')+'Scores are after extra time; p marks the shootout winner, and a replayed tie shows both scores. Tap a game to see where it was played.';
+  }
+  $('wcGamesH').textContent=`Every game, ${e.y}`;
+  $('wcGames').innerHTML=`<thead><tr><th class="l">Date</th><th class="l">Stage</th><th class="l">Game</th><th>Score</th><th>Win</th><th>Draw</th><th class="l">Ground</th></tr></thead><tbody>${G.map((g,i)=>{const w=win(g);return `<tr data-i="${i}"><td class="l">${fmtDate(g[0],ND0)}</td><td class="l">${esc(WCST[i])}</td><td class="l">${w===g[1]?'<b>':''}${nl(g[1])}${w===g[1]?'</b>':''} v ${w===g[2]?'<b>':''}${nl(g[2])}${w===g[2]?'</b>':''}</td><td>${g[3]}–${g[4]}${g[5]?' (pens)':''}</td><td>${pct(g[8]/1000)}</td><td>${pct(g[9]/1000)}</td><td class="l">${esc(g[7].map(v=>WCD.venues[v].nm).join(' / '))}, ${esc(g[6])}</td></tr>`}).join('')}</tbody>`;
+  drawWCMap(true);
+}
+async function drawWCMap(fit){
+  const gg=await wcGeo(),e=WCE,all=segv('wcAll')==='a',V=WCD.venues;
+  if(!$('wcMap').dataset.ok){$('wcMap').innerHTML=`<g class="zg"><g>${gg.svg}</g><g id="wcDots"></g></g>`;$('wcMap').dataset.ok=1;WCD.k=1;WCD.fit=zoomable('wcMap',k=>{WCD.k=k;rescale('#wcDots circle',k)},960,500);
+    $('wcMap').onclick=ev=>{const c=ev.target.closest('[data-v]');if(c)wcVenue(+c.dataset.v)};
+    $('wcMap').onmousemove=ev=>{const c=ev.target.closest('[data-v]'),tip=$('wcTip');if(!c){tip.hidden=true;return}const v=V[+c.dataset.v];tip.hidden=false;tip.innerHTML=`<b>${esc(v.nm)}</b><br>${esc(v.city)} · ${v.eds.join(', ')}`;const bb=$('wcMap').parentNode.getBoundingClientRect();tip.style.left=Math.min(ev.clientX-bb.left+12,bb.width-240)+'px';tip.style.top=Math.max(0,ev.clientY-bb.top-50)+'px'};
+    $('wcMap').onmouseleave=()=>$('wcTip').hidden=true}
+  // games per ground this edition (a shared city's games count for each of its grounds)
+  const n={},shared=new Set();for(const g of e.games)for(const v of g[7]){n[v]=(n[v]||0)+1;if(g[7].length>1)shared.add(v)}
+  const list=all?V.map((v,i)=>i):e.venues;const mx=all?Math.max(...V.map(v=>v.eds.length)):Math.max(...Object.values(n));
+  const hot=wcSel?new Set(e.games[wcSel][7]):null;
+  $('wcDots').innerHTML=list.map(i=>{const v=V[i],p=gg.proj(v.ll);const val=all?v.eds.length:(n[i]||1);const r=3+7*Math.sqrt(val/mx);const on=all?v.eds.includes(e.y):true;
+    return `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" data-r="${r.toFixed(2)}" r="${(r/Math.sqrt(WCD.k||1)).toFixed(2)}" fill="${hot&&hot.has(i)?'var(--acc)':on?'var(--c1)':'var(--draw)'}" fill-opacity="${on?.85:.45}" stroke="var(--card)" stroke-width="1" data-v="${i}" style="cursor:pointer"/>`}).join('');
+  $('wcMapNote').textContent=all?`All ${V.length} grounds of the ${WCD.eds.length} World Cups, sized by how many World Cups each hosted; this year's are blue. Scroll or pinch to zoom, drag to pan.`:`The ${e.venues.length} grounds of ${e.y}, sized by games. Tap one for its games; scroll or pinch to zoom, drag to pan.`+(shared.size?' * The data names only the city, so a city’s games count for each of its grounds.':'');
+  const rows=(all?list.filter(i=>V[i].eds.length>1).sort((a,b)=>V[b].eds.length-V[a].eds.length):list.slice().sort((a,b)=>(n[b]||0)-(n[a]||0)));
+  $('wcVenTbl').innerHTML=`<thead><tr><th class="l">Ground</th><th class="l">City</th><th>${all?'World Cups':'Games'}</th></tr></thead><tbody>${rows.map(i=>`<tr data-v="${i}" class="${hot&&hot.has(i)?'sel':''}"><td class="l">${esc(V[i].nm)}</td><td class="l">${esc(V[i].city)}</td><td>${all?V[i].eds.join(', '):(n[i]||0)+(shared.has(i)?'*':'')}</td></tr>`).join('')}</tbody>`;
+  if(fit&&WCD.fit){if(all)WCD.fit(null);else{const ps=list.map(i=>gg.proj(V[i].ll));const xs=ps.map(p=>p[0]),ys=ps.map(p=>p[1]);WCD.fit([[Math.min(...xs)-20,Math.min(...ys)-20],[Math.max(...xs)+20,Math.max(...ys)+20]],40)}}
+}
+async function wcPick(i){wcSel=i;for(const m of $('wcBrk').querySelectorAll('.mt'))m.classList.toggle('sel',m.dataset.g&&m.dataset.g.split(',').includes(String(i)));if(segv('wcAll')==='a')setSeg('wcAll','e');await drawWCMap(false);
+  const g=WCE.games[i],V=WCD.venues;$('wcMapNote').textContent=`${nName(g[1],WCE.y)} v ${nName(g[2],WCE.y)}, ${fmtDate(g[0],ND0)}: ${g[7].map(v=>V[v].nm).join(' or ')}, ${g[6]}.`+(g[7].length>1?` The data names only the city, which had ${g[7].length} grounds that year.`:'')}
+function wcVenue(v){const V=WCD.venues[v],e=WCE;const here=e.games.map((g,i)=>[g,i]).filter(([g])=>g[7].includes(v));
+  $('wcMapNote').innerHTML=`<b>${esc(V.nm)}</b> (${esc(V.city)}): World Cups ${V.eds.map(y=>`<a class="lk" href="#worldcup/${y}">${y}</a>`).join(', ')}.`+(here.length?` In ${e.y}: `+here.map(([g,i])=>`${esc(nName(g[1],e.y))} ${g[3]}–${g[4]} ${esc(nName(g[2],e.y))} (${esc(WCST[i])})`).join('; ')+'.':'');
+  for(const tr of $('wcVenTbl').querySelectorAll('tr[data-v]'))tr.classList.toggle('sel',+tr.dataset.v===v)}
+
+/* ---------------- map zoom ---------------- */
+// wheel or pinch to zoom, drag to pan; dots shrink as you zoom so close grounds separate
+function zoomable(svgId,onK,W=800,H=760){
+  const svg=d3.select('#'+svgId),g=svg.select('g.zg');
+  const z=d3.zoom().scaleExtent([1,40]).translateExtent([[0,0],[W,H]]).on('zoom',e=>{g.attr('transform',e.transform);onK(e.transform.k)});
+  svg.call(z).on('dblclick.zoom',null);
+  const box=document.createElement('div');box.className='zbtn';
+  box.innerHTML='<button aria-label="Zoom in">+</button><button aria-label="Zoom out">−</button><button aria-label="Reset zoom" style="font-size:14px">⟲</button>';
+  const [bi,bo,br]=box.children;bi.onclick=()=>svg.transition().duration(250).call(z.scaleBy,1.8);bo.onclick=()=>svg.transition().duration(250).call(z.scaleBy,1/1.8);br.onclick=()=>svg.transition().duration(300).call(z.transform,d3.zoomIdentity);
+  $(svgId).parentNode.appendChild(box);
+  return (b,kmax=10)=>{if(!b){svg.transition().duration(400).call(z.transform,d3.zoomIdentity);return}
+    const [[x0,y0],[x1,y1]]=b,k=Math.max(1,Math.min(kmax,0.9/Math.max((x1-x0)/W,(y1-y0)/H)));
+    svg.transition().duration(500).call(z.transform,d3.zoomIdentity.translate(W/2-k*(x0+x1)/2,H/2-k*(y0+y1)/2).scale(k))};
+}
+const rescale=(sel,k)=>{for(const c of document.querySelectorAll(sel))c.setAttribute('r',(c.dataset.r/Math.sqrt(k)).toFixed(2))};
 
 /* ---------------- upsets ---------------- */
 let uMode='n';

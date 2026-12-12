@@ -15,6 +15,7 @@ Live: https://zachzc3.github.io/national-soccer-cross-era-sim/
 - **Elo by team** (`#elo/n/brazil,germany,spain/1872-2026`): up to three teams game by game, with each line's peak (★) and low (▼); hover for each game.
 - **Team history** (`#team/n/italy`): major titles, record, goals and every year with its record and Elo at the start and end.
 - **Year** (`#season/n/brazil/1970`): every international of one team's year with the pregame win and draw chance and the Elo change.
+- **World Cup** (`#worldcup/1970`): every World Cup from 1930 to 2026. The knockout bracket, from the round of 32 (2026), round of 16 or quarter-finals to the final, with replays, shootouts and the third-place game (1950 ended in a final group, and in 1974 and 1978 the knockout stage was only the final). Every game with its stage, score, pregame odds and ground, and a zoomable world map of the grounds: this World Cup's, sized by games, or all 206 grounds of every World Cup. Tap a bracket game to see where it was played, or a ground for its games.
 - **Titles** (`#titles/wc`): the champions of the World Cup, Euros, Copa América, Africa Cup of Nations, Asian Cup and Gold Cup, by year or by the champion's Elo, and the teams with the most titles.
 - **Upsets** (`#upsets/n`): the 100 biggest upsets by the winner's pregame chance, for all internationals, competitive games only or World Cup finals, by start year and team.
 - **TV ratings** (`#ratings/ger`): the most-watched football broadcasts in the UK, Germany, France, Spain and Canada (mostly World Cup and Euros games).
@@ -26,6 +27,8 @@ The links use the club site's form (`#team/n/…`), so its old national-team lin
 | Source | Used for | License |
 |---|---|---|
 | [martj42/international_results](https://github.com/martj42/international_results) by Mart Jürisoo (`results.csv`, `shootouts.csv`, `former_names.csv`) | Every men's international, 30 November 1872 to 17 November 2026, and shootout winners | CC0 |
+| [Wikidata](https://www.wikidata.org) (query in `scripts/build_worldcup.py`) | The grounds of each World Cup (venues of each edition item) and their coordinates; a few gaps and odd labels are fixed by hand in the script | CC0 |
+| [world-atlas](https://github.com/topojson/world-atlas) 2.0.2 `countries-110m` (`world.json`), Copyright 2013–2019 Michael Bostock, from Natural Earth | Country outlines on the World Cup map | ISC (Natural Earth: public domain) |
 | English Wikipedia: "List of most-watched television broadcasts" (its France, Germany and Spain sections), "… in the United Kingdom", "… in the United States" and "… in Canada" | TV audiences (`tv.json`): football entries only, figures as those articles quote BARB, AGF/GfK, Médiamétrie, Kantar and Numeris. The US list has no football rows and the Italian section none either | CC BY-SA 4.0 |
 
 Raw downloads live in `raw/`, which git ignores. To rebuild:
@@ -35,6 +38,9 @@ mkdir -p raw/intl raw/tv
 for f in results shootouts former_names; do curl -L -o raw/intl/$f.csv https://raw.githubusercontent.com/martj42/international_results/master/$f.csv; done
 python -I -X utf8 scripts/build_nations.py raw .    # nations.json, and the nation settings in meta.json
 python -I -X utf8 scripts/build_upsets.py           # upsets.json
+# World Cup grounds: save the Wikidata query in scripts/build_worldcup.py as raw/wc/wd_venues.json (query.wikidata.org/sparql, JSON)
+python -I -X utf8 scripts/build_worldcup.py raw     # worldcup.json
+curl -L -o world.json https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-110m.json
 python -I -X utf8 scripts/build_tv.py raw/tv        # tv.json (raw/tv: the MediaWiki API answers for the lists above)
 ```
 
@@ -51,6 +57,10 @@ Bump `DATA_V` in `index.html` whenever a data file changes, so browsers fetch th
 - A tournament's champion is the winner of its last match, or the leader of a final round-robin (1950: Uruguay). Editions are told apart by gaps of more than 120 days and named for the year they began.
 
 **The simulation.** The rating gap D (plus 100 when one side is at home) splits the expected goals as log(λA/λB) = D/230. The constant 230 is a Poisson maximum-likelihood fit to every big-five club game since 1950 (see the club site). The total is today's average across internationals (2.72 goals a game) or either team's year, a five-year running average. Goals are drawn from Poisson distributions. In a knockout, a draw gets 30 minutes of extra time (a third of each side's rate), then a coin-flip shootout.
+
+**World Cup brackets** are rebuilt from the results: starting from the final, each team's previous game is its previous round, back as many rounds as that World Cup's knockout stage had. A drawn game followed by the same pair again is a replay (1934, 1938). Stage names come from that walk; 1974, 1978 and 1982 had a second group stage before the final or semi-finals.
+
+**Grounds.** The results name each game's city, not its ground. A game is placed at the ground in that city that World Cup; where a city had more than one ground that year (Montevideo 1930, London 1966, Buenos Aires 1978, Madrid, Barcelona and Seville 1982, Mexico City, Guadalajara and Monterrey 1986, Johannesburg 2010, Moscow 2018, Doha and Al Rayyan 2022), the game is listed under all of them, and the map counts it for each.
 
 **Upsets** rank wins by the winner's pregame chance from the Elo and Poisson model, with home advantage; draws don't count.
 
