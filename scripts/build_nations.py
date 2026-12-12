@@ -144,8 +144,8 @@ def main():
                     round(dl, 1), round(pw * 1000), round(pd * 1000), (1 if sw == h else 2) if sw else 0])
     # successor hand-over: Russia's first rating comes from the Soviet Union, so make sure Russia's
     # early (pre-1917 "Russia") games don't block it: handled by first-seen order above.
-    # champions of the major tournaments: the winner of each edition's last match, or the table leader
-    # when the edition was a round robin
+    # champions of the major tournaments: the winner of each edition's last match (over both legs when the final
+    # had two), or the table leader when the edition was a round robin
     champs = []
     by = collections.defaultdict(list)
     lastd = {}
@@ -178,13 +178,29 @@ def main():
         else:
             last = idx[-1]
             r = rows[last]
-            gh, ga = int(r['home_score']), int(r['away_score'])
-            if gh == ga:
+            # a final over two legs (and maybe a play-off): the pair's games at the end of the edition, each within
+            # ten days of the next, decided on goals over all of them, then by the last game's shootout
+            pair = {r['home_team'], r['away_team']}
+            run = [last]
+            for j in reversed(idx[:-1]):
+                q = rows[j]
+                dq = datetime.date.fromisoformat(q['date'])
+                if {q['home_team'], q['away_team']} != pair or (datetime.date.fromisoformat(rows[run[0]]['date']) - dq).days > 10:
+                    break
+                run.insert(0, j)
+            legs = len(run) > 1 and rows[run[0]]['home_team'] == rows[run[1]]['away_team']
+            tot = collections.Counter()
+            for j in (run if legs else [last]):
+                q = rows[j]
+                tot[q['home_team']] += int(q['home_score'])
+                tot[q['away_team']] += int(q['away_score'])
+            a, b = r['home_team'], r['away_team']
+            if tot[a] == tot[b]:
                 sw = shoot.get((r['date'], r['home_team'], r['away_team']))
                 win = sw or r['home_team']
             else:
-                win = r['home_team'] if gh > ga else r['away_team']
-            ru = r['away_team'] if win == r['home_team'] else r['home_team']
+                win = a if tot[a] > tot[b] else b
+            ru = b if win == a else a
         if (tn, y) in CHAMP_FIX:
             fx = CHAMP_FIX[(tn, y)]
             ru = win if win != fx else ru
