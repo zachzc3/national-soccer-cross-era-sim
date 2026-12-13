@@ -42,7 +42,8 @@ h2{font-size:28px;line-height:1.1;margin:0 0 12px;font-weight:600}
 .mt .w{font-weight:700}.mt .n{color:var(--mute);font-size:11px;padding:1px 7px 3px;display:block}
 .mt.sel{border-color:var(--acc);box-shadow:0 0 0 2px color-mix(in srgb,var(--acc) 35%,transparent)}
 .mt.champ{border-color:var(--acc)}
-.tabs a.xsite{margin-left:auto}
+.tabs .mksw{margin-left:auto;align-self:center;margin-bottom:4px}.tabs .mksw button{min-height:30px;font-size:13px;padding:0 10px}.tabs a.xsite{margin-left:8px}
+.mk{border-radius:2px}
 .tabs a{font:600 17px "Barlow Condensed";color:var(--mute);text-decoration:none;padding:7px 11px;border-bottom:3px solid transparent;margin-bottom:-2px;min-height:38px;white-space:nowrap;border-radius:4px 4px 0 0}
 .tabs a:hover{color:var(--ink);background:color-mix(in srgb,var(--ink) 4%,transparent)}
 .tabs a[aria-current=page]{color:var(--ink);border-color:var(--acc)}
@@ -139,13 +140,13 @@ footer{color:var(--mute);font-size:13px}
 @media(max-width:760px){.pick,.teams,.grid2{grid-template-columns:minmax(0,1fr)}.vs{padding:0;text-align:center}.tm.b{grid-template-columns:minmax(0,1fr) auto;text-align:left}.tm.b .sc{order:0}.facts,.facts.six{grid-template-columns:repeat(2,minmax(0,1fr))}table{font-size:13px}.efig{height:320px}}
 </style>
 <script>/* bump DATA_V whenever a .json data file changes, so browsers fetch the new copy */
-const DATA_V='20261212d';</script>
+const DATA_V='20261212e';</script>
 </head>
 <body>
 <header class="band" style="padding-bottom:0"><div class="wrap">
 <h1 id="h1">Any team, any season, one pitch</h1>
 <p class="lede" id="lede"></p>
-<nav class="tabs" aria-label="Views"><a href="#sim">Head to head</a><a href="#elo">Elo by team</a><a href="#team">Team history</a><a href="#season">Year</a><a href="#cup">Tournaments</a><a href="#titles">Titles</a><a href="#upsets">Upsets</a><a href="#ratings">TV ratings</a><a class="xsite" href="https://zachzc3.github.io/soccer-cross-era-sim/">Club soccer ↗</a></nav>
+<nav class="tabs" aria-label="Views"><a href="#sim">Head to head</a><a href="#elo">Elo by team</a><a href="#team">Team history</a><a href="#season">Year</a><a href="#cup">Tournaments</a><a href="#titles">Titles</a><a href="#upsets">Upsets</a><a href="#ratings">TV ratings</a><div class="seg mksw" id="mkSeg" role="group" aria-label="Show flags or badges"><button data-v="f" aria-pressed="true">Flags</button><button data-v="b" aria-pressed="false">Badges</button></div><a class="xsite" href="https://zachzc3.github.io/soccer-cross-era-sim/">Club soccer ↗</a></nav>
 </div></header>
 
 <!-- ============ HEAD TO HEAD ============ -->
@@ -344,7 +345,11 @@ const era=s=>CL.era[s]||1500;
 const eraE=r=>r[12]-era(r[1])+1500, eraG=r=>r[15]-era(r[1])+1500;
 const lsOf=(lg,s)=>CL.ls[lg+'|'+s];
 const nName=(i,y)=>{const n=NA.names[i];for(const [a,b,x] of (NAMEYR[n]||[]))if(y>=a&&y<=b)return x;return n};
-const nlink=(i,y)=>`<a class="tlk" href="#${y!=null?`season/n/${slug(NA.names[i])}/${y}`:`team/n/${slug(NA.names[i])}`}">${esc(nName(i,y??2026))}</a>`;
+// flag or badge (the toggle by the tabs): a former name's flag in its years (Soviet Union), else the team's; no badge -> flag
+let MK={flags:{},badges:{}},mkMode=localStorage.getItem('mk')==='b'?'b':'f';
+const mkSrc=(i,y)=>{const own=slug(NA.names[i]),s=slug(nName(i,y??2026));const b=mkMode==='b'&&(MK.badges[s]?s:MK.badges[own]?own:null);if(b)return `badges/${b}.png?v=${DATA_V}`;const f=MK.flags[s]?s:MK.flags[own]?own:null;return f?`flags/${f}.png?v=${DATA_V}`:null};
+const mk=(i,y)=>{const s=mkSrc(i,y);return s?`<img class="lg mk" src="${s}" alt="" loading="lazy">`:''};
+const nlink=(i,y)=>mk(i,y)+`<a class="tlk" href="#${y!=null?`season/n/${slug(NA.names[i])}/${y}`:`team/n/${slug(NA.names[i])}`}">${esc(nName(i,y??2026))}</a>`;
 const ord=n=>n+(['th','st','nd','rd'][(n%100-20)%10]||['th','st','nd','rd'][n%100]||'th');
 const wdl=(w,d,l)=>`${w}–${d}–${l}`;
 function seg(id,fn){const el=$(id);el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;for(const x of el.children)x.setAttribute('aria-pressed',x===b);fn(b.dataset.v)})}
@@ -364,7 +369,8 @@ function mgrOf(ti,s){if(!MG||!MG.byClub[ti])return[];const a=DAY0SEASON(s),b=DAY
 const mkey=p=>encodeURIComponent(MG.people[p][0].replace(/ /g,'_'));
 const mlink=p=>`<a class="lk" href="#managers/${mkey(p)}">${esc(MG.people[p][0])}</a>`;
 
-Promise.all([J('meta.json'),nations()]).then(([m])=>{
+Promise.all([J('meta.json'),nations(),J('marks.json').catch(()=>null)]).then(([m,,mks])=>{
+  if(mks)MK=mks;
   M=m;
   init();
 }).catch(e=>{$('status').textContent='Could not load the data: '+e.message;console.error(e)});
@@ -396,6 +402,7 @@ function init(){
   const N=M.nations;$('mGames').textContent=N.games.toLocaleString();$('mTeams').textContent=N.teams.toLocaleString();$('mH').textContent=N.HFA;
   $('mC').textContent=M.c;$('mT').textContent=N.Tmodern.toFixed(2);
   $('thru').textContent=`Data runs through ${new Date(N.lastDate+'T12:00').toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})}.`;
+  setSeg('mkSeg',mkMode);seg('mkSeg',v=>{mkMode=v;localStorage.setItem('mk',v);route()});
   setupSim();setupElo();setupTeam();setupSeason();setupWC();setupTV();setupTit();setupUp();
   addEventListener('hashchange',route);route();
   addEventListener('resize',()=>{clearTimeout(window._rz);window._rz=setTimeout(()=>{if(!$('vElo').hidden)drawElo();if(!$('vSim').hidden&&lastSim)drawHist(lastSim)},150)});
@@ -459,7 +466,7 @@ function runSim(){
   const cA=a.col||'#9e1b32';let cB=b.col||'#3d4249';const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),dist=(p,q)=>Math.hypot(...rgb(p).map((v,i)=>v-rgb(q)[i]));if(dist(cA,cB)<110)cB=dist(cA,'#3d4249')>110?'#3d4249':'#7a7f87';
   document.documentElement.style.setProperty('--a',cA);document.documentElement.style.setProperty('--b',cB);
   for(const [k,x] of [['A',a],['B',b]]){
-    {const L=$('lg'+k),src=x.c?logoSrc(x.ti):null;L.hidden=!src;if(src)L.src=src}
+    {const L=$('lg'+k),src=x.c?logoSrc(x.ti):mkSrc(x.ni,x.y);L.hidden=!src;if(src)L.src=src}
     $('yr'+k).textContent=x.c?`${sLab(x.y)} · ${LGS[x.lg]}`:`${x.y} · national team`;$('nm'+k).textContent=x.nm;
     if(x.c){const r=x.r,ms=mgrOf(x.ti,x.y);$('co'+k).innerHTML=ms.length?'Manager: '+ms.map(mlink).join(', '):'';$('rec'+k).textContent=`${ord(r[2])} of ${r[3]} · ${wdl(r[5],r[6],r[7])} · ${r[10]} pts · era Elo ${fmtE(x.E)}`}
     else{const r=x.r;$('co'+k).textContent='';$('rec'+k).textContent=`${wdl(r[2],r[3],r[4])} in ${x.y} · Elo ${fmtE(r[8])}`}
@@ -539,7 +546,7 @@ async function routeElo(p){
   if(p[1]!==undefined)eTeams=p[1].split(',').filter(ok).slice(0,3);else if(!eTeams.every(ok))eTeams=mode==='c'?['real-madrid','manchester-united','bayern-munich']:['brazil','germany','spain'];
   if(p[2]){const [f,t]=p[2].split('-');$('eFrom').value=f;$('eTo').value=t}else{$('eFrom').value=mode==='c'?1888:1872;$('eTo').value=2026}
   const nm=id=>mode==='c'?CL.teams[TIX[id]].nm:NA.names[NIX[id]];
-  $('chips').innerHTML=eTeams.map((t,i)=>`<span class="chip"><i style="background:${ECOL[i]}"></i>${mode==='c'&&logoSrc(TIX[t])?`<img class="lg" style="margin-right:0" src="${logoSrc(TIX[t])}" alt="">`:''}${esc(nm(t))}<button data-id="${t}" aria-label="Remove ${esc(nm(t))}">×</button></span>`).join('');
+  $('chips').innerHTML=eTeams.map((t,i)=>`<span class="chip"><i style="background:${ECOL[i]}"></i>${mode==='c'&&logoSrc(TIX[t])?`<img class="lg" style="margin-right:0" src="${logoSrc(TIX[t])}" alt="">`:''}${mode!=='c'&&NIX[t]!=null?mk(NIX[t]):''}${esc(nm(t))}<button data-id="${t}" aria-label="Remove ${esc(nm(t))}">×</button></span>`).join('');
   $('eNote').textContent='Loading games…';
   ESER=[];
   for(const id of eTeams){
@@ -631,7 +638,7 @@ function drawTeamNation(ni){
   let w=0,d=0,l=0,gf=0,ga=0;for(const r of rows){w+=r[2];d+=r[3];l+=r[4];gf+=r[5];ga+=r[6]}
   const won=NA.champs.filter(c=>c[2]===ni),best=rows.reduce((a,b)=>b[8]>a[8]?b:a);
   const wc=won.filter(c=>NA.tours[c[0]]==='FIFA World Cup').length;
-  $('hHead').innerHTML=`${esc(NA.names[ni]==='Russia'?'Russia / Soviet Union':NA.names[ni]==='Germany'?'Germany / West Germany':NA.names[ni])}<small>National team · ${ys.length} years with internationals, ${ys[0]} to ${ys[ys.length-1]}</small>`;
+  $('hHead').innerHTML=`${mkSrc(ni)?`<img class="hlg" src="${mkSrc(ni)}" alt="">`:''}${esc(NA.names[ni]==='Russia'?'Russia / Soviet Union':NA.names[ni]==='Germany'?'Germany / West Germany':NA.names[ni])}<small>National team · ${ys.length} years with internationals, ${ys[0]} to ${ys[ys.length-1]}</small>`;
   $('hFacts').innerHTML=[[wc,'World Cups'],[won.length-wc,'Other major titles'],[w+d+l,'Internationals'],[wdl(w,d,l),'W–D–L'],[`${gf}–${ga}`,'Goals'],[`${fmtE(best[8])} (${best[1]})`,'Best Elo']].map(([v,k])=>`<div><b>${v}</b><span>${k}</span></div>`).join('');
   $('hTitlesCard').hidden=!won.length;$('hTitles').innerHTML=won.map(c=>`<a href="#season/n/${slug(NA.names[ni])}/${c[1]}">🏆 ${c[1]} ${esc(NA.tours[c[0]])}</a>`).join('');
   $('hTbl').innerHTML=`<thead><tr><th class="l">Year</th><th>Games</th><th>W</th><th>D</th><th>L</th><th>GF</th><th>GA</th><th>Elo start</th><th>Elo end</th></tr></thead><tbody>${[...rows].reverse().map(r=>`<tr data-y="${r[1]}"><td class="l">${r[1]}</td><td>${r[2]+r[3]+r[4]}</td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td><td>${r[5]}</td><td>${r[6]}</td><td>${fmtE(r[7])}</td><td>${fmtE(r[8])}</td></tr>`).join('')}</tbody>`;
@@ -679,7 +686,7 @@ async function drawSeasonClub(ti,y){
 function drawSeasonNation(ni,y){
   const r=NX[ni+'|'+y];document.documentElement.style.setProperty('--a','#3b4a6b');
   const won=NA.champs.filter(c=>c[2]===ni&&c[1]===y);
-  $('sHead').innerHTML=`${y} ${esc(nName(ni,y))}<small>National team${won.length?' · '+won.map(c=>'🏆 '+esc(NA.tours[c[0]])).join(', '):''}</small>`;
+  $('sHead').innerHTML=`${mkSrc(ni,y)?`<img class="hlg" src="${mkSrc(ni,y)}" alt="">`:''}${y} ${esc(nName(ni,y))}<small>National team${won.length?' · '+won.map(c=>'🏆 '+esc(NA.tours[c[0]])).join(', '):''}</small>`;
   $('sFacts').innerHTML=[[r[2]+r[3]+r[4],'Internationals'],[wdl(r[2],r[3],r[4]),'W–D–L'],[`${r[5]}–${r[6]}`,'Goals'],[fmtE(r[7]),'Elo, start of year'],[fmtE(r[8]),'Elo, end of year'],[`${r[8]-r[7]>=0?'+':''}${fmtE(r[8]-r[7])}`,'Change']].map(([v,k])=>`<div><b>${v}</b><span>${k}</span></div>`).join('');
   const gs=(NA.byTeam[ni]||[]).map(i=>NA.games[i]).filter(g=>dayDate(g[0],ND0).getUTCFullYear()===y);
   $('sTbl').innerHTML=`<thead><tr><th class="l">Date</th><th class="l">Tournament</th><th class="l"></th><th class="l">Opponent</th><th>Result</th><th>Win</th><th>Draw</th><th>Opp Elo</th><th>Elo ±</th></tr></thead><tbody>${gs.map(g=>{let row=gameRow(g,ni,{date:n=>fmtDate(n,ND0),comp:g=>esc(NA.tours[g[5]]),link:i=>nlink(i,y)});if(g[12]){const meWon=(g[12]===1)===(g[1]===ni);row=row.replace(/(<td class="(?:dr)">D [^<]*)/,`$1, ${meWon?'won':'lost'} on pens`)}return row}).join('')}</tbody>`;
@@ -936,7 +943,7 @@ async function routeTit(p){
     note='The winner of each edition’s last match, or the leader of a final round-robin; editions are named for the year they began. Elo is the champion’s at the end of that year.'}
   rows.sort(byE?(a,b)=>(b.e||0)-(a.e||0):(a,b)=>b.s-a.s);
   $('tiH').textContent=$('tiK').selectedOptions[0].textContent;$('tiNote').textContent=note;
-  const nm=x=>x.ni!=null?esc(nName(x.ni,x.s)):x.ti!=null?sw(x.ti)+esc(tn(x.ti)):'—';
+  const nm=x=>x.ni!=null?mk(x.ni,x.s)+esc(nName(x.ni,x.s)):x.ti!=null?sw(x.ti)+esc(tn(x.ti)):'—';
   $('tiTbl').innerHTML=`<thead><tr><th class="l">Year</th><th class="l">Champion</th><th class="l"></th><th>${LGS[k]||k==='ec'||k==='uc'?'Era Elo':'Elo'}</th></tr></thead><tbody>${rows.map(x=>`<tr data-h="${x.h}"><td class="l">${x.lab}</td><td class="l">${nm(x)}</td><td class="l">${esc(x.txt)}</td><td>${x.e!=null?fmtE(x.e):''}</td></tr>`).join('')}</tbody>`;
   const cs=Object.entries(count).sort((a,b)=>b[1]-a[1]);
   $('tiCount').innerHTML=`<thead><tr><th class="l">Team</th><th>Titles</th></tr></thead><tbody>${cs.map(([key,n])=>{const isN=key[0]==='n',i=isN?+key.slice(1):+key;return `<tr data-h="${isN?'team/n/'+slug(NA.names[i]):i<NT?'team/c/'+CL.teams[i].id:''}"><td class="l">${isN?esc(NA.names[i]):sw(i)+esc(tn(i))}</td><td>${n}</td></tr>`}).join('')}</tbody>`;
@@ -979,7 +986,7 @@ function wcBracket(e,G,nm){
   const ys=[Array.from({length:half},(_,i)=>top+rowH+i*rowH+Math.floor(i/2)*pairGap)];
   for(let c=1;c<R;c++)ys.push(Array.from({length:half>>c},(_,j)=>(ys[c-1][2*j]+ys[c-1][2*j+1])/2));
   const H=Math.max(ys[0][half-1]+24,ys[R-1][0]+(e.third!=null?120:90));
-  const X=(side,x)=>side===0?x:W-x,avail=colW-46,fit=s=>s.length*6.4>avail?` textLength="${avail}" lengthAdjust="spacingAndGlyphs"`:'';
+  const X=(side,x)=>side===0?x:W-x,avail=colW-66,fit=s=>s.length*6.4>avail?` textLength="${avail}" lengthAdjust="spacingAndGlyphs"`:'';
   let out='';
   for(let c=0;c<R;c++){const ns=(at[c+1]||[]).filter(Boolean),d0=Math.min(...ns.map(n=>n.g?G[n.g[0]][0]:1e9));
     const lab=`<tspan class="bh1">${esc(e.rounds[c])}</tspan>`+(d0<1e9?`<tspan x="{X}" dy="13" class="bh2">${fmtDate(d0,ND0)}</tspan>`:'');
@@ -993,15 +1000,15 @@ function wcBracket(e,G,nm){
       const t=teams(node,d,p)[j&1];if(t==null){out+=`<text class="bs" x="${xo+(side?-4:4)}" y="${y-5}" text-anchor="${side?'end':'start'}">bye</text>`;continue}
       const dir=side?-1:1,an=side?'end':'start',sAn=side?'start':'end';
       let sc='',won=false;if(node.g){const gl=G[node.g[node.g.length-1]];sc=node.g.map(i=>{const x=G[i];return x[1]===t?x[3]:x[4]}).join(', ')+(gl[5]&&((gl[5]===1)===(gl[1]===t))?' p':'');won=node.w===t}else won=true;
-      const name=nm(t);
-      out+=`<g class="mt"${node.g?` data-g="${node.g.join(',')}"`:''}><rect x="${Math.min(xo,xi)}" y="${y-20}" width="${colW}" height="22" fill="transparent"/><text class="bn${won?' bw':''}" x="${xo+dir*4}" y="${y-5}" text-anchor="${an}"${fit(name)}><title>${esc(name)}${node.g?' · '+esc(WCST[node.g[node.g.length-1]]):''}</title>${esc(name)}</text>`+(sc!==''?`<text class="bn${won?' bw':''}" x="${xi-dir*4}" y="${y-5}" text-anchor="${sAn}">${sc}</text>`:'')+`</g>`;
+      const name=nm(t),ms=mkSrc(t,e.y);
+      out+=`<g class="mt"${node.g?` data-g="${node.g.join(',')}"`:''}><rect x="${Math.min(xo,xi)}" y="${y-20}" width="${colW}" height="22" fill="transparent"/>${ms?`<image href="${ms}" x="${side?xo-20:xo+3}" y="${y-18}" width="16" height="14"/>`:''}<text class="bn${won?' bw':''}" x="${xo+dir*23}" y="${y-5}" text-anchor="${an}"${fit(name)}><title>${esc(name)}${node.g?' · '+esc(WCST[node.g[node.g.length-1]]):''}</title>${esc(name)}</text>`+(sc!==''?`<text class="bn${won?' bw':''}" x="${xi-dir*4}" y="${y-5}" text-anchor="${sAn}">${sc}</text>`:'')+`</g>`;
     }}
   const f=e.bracket,cx=W/2,cy=ys[R-1][0],fg=G[f.g[f.g.length-1]],opp=fg[1]===f.w?fg[2]:fg[1];
   const tot=t=>(wcLegs(G,f)?f.g:[f.g[f.g.length-1]]).reduce((a,i)=>a+(G[i][1]===t?G[i][3]:G[i][2]===t?G[i][4]:0),0);
-  out+=`<rect class="cbx" x="${R*colW+8}" y="${cy-54}" width="${centerW-16}" height="108" rx="10"/>
-    <text class="bh" x="${cx}" y="${cy-30}" text-anchor="middle"><tspan class="bh1">${esc(wcName(WCC.k,e))} champion</tspan></text>
-    <text class="cn" x="${cx}" y="${cy+4}" text-anchor="middle">${esc(nm(f.w))}</text>
-    <g class="mt" data-g="${f.g.join(',')}"><text class="bh" x="${cx}" y="${cy+28}" text-anchor="middle"><tspan class="bh2">${esc(nm(f.w))} ${tot(f.w)}, ${esc(nm(opp))} ${tot(opp)}${wcLegs(G,f)?' agg':''}${fg[5]?' (pens)':''} · ${fmtDate(fg[0],ND0)}</tspan></text></g>`;
+  out+=`<rect class="cbx" x="${R*colW+8}" y="${cy-58}" width="${centerW-16}" height="112" rx="10"/>
+    <text class="bh" x="${cx}" y="${cy-36}" text-anchor="middle"><tspan class="bh1">${esc(wcName(WCC.k,e))} champion</tspan></text>
+    ${mkSrc(f.w,e.y)?`<image href="${mkSrc(f.w,e.y)}" x="${cx-14}" y="${cy-24}" width="28" height="22"/>`:''}<text class="cn" x="${cx}" y="${cy+18}" text-anchor="middle">${esc(nm(f.w))}</text>
+    <g class="mt" data-g="${f.g.join(',')}"><text class="bh" x="${cx}" y="${cy+38}" text-anchor="middle"><tspan class="bh2">${esc(nm(f.w))} ${tot(f.w)}, ${esc(nm(opp))} ${tot(opp)}${wcLegs(G,f)?' agg':''}${fg[5]?' (pens)':''} · ${fmtDate(fg[0],ND0)}</tspan></text></g>`;
   if(e.third!=null){const g=G[e.third],w=wcWin(g),l=w===g[1]?g[2]:g[1],ws=w===g[1]?g[3]:g[4],ls=w===g[1]?g[4]:g[3];
     out+=`<g class="mt" data-g="${e.third}"><text class="bh" x="${cx}" y="${cy+76}" text-anchor="middle"><tspan class="bh1">Third place</tspan><tspan x="${cx}" dy="15" class="bh2">${esc(nm(w))} ${ws}, ${esc(nm(l))} ${ls}${g[5]?' (pens)':''}</tspan></text></g>`}
   return `<div class="bk"><svg viewBox="0 0 ${W} ${H}" style="width:100%;min-width:${Math.min(W,900)}px;max-width:${W}px" role="img" aria-label="Knockout bracket">${out}</svg></div>`;
