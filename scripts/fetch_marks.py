@@ -3,9 +3,9 @@
 python -I scripts/fetch_marks.py     (needs nations.json) -> flags/<slug>.png, badges/<slug>.png, marks.json
 
 Flags: "Flag of <name>.svg" (or a hand-picked file in FLAG) for every team, and for the Soviet Union, the name Russia
-went by before 1992. Badges: the free image Wikipedia picks for each team's English article (page_image_free, which is only set when
-the infobox crest is freely licensed: most federation crests are non-free and are left out, and those teams show
-their flag), kept when its file name says it is a crest, badge, logo or emblem.
+went by before 1992. Badges: the crest in each team's English Wikipedia infobox (page_image; usually a non-free file there: the
+federations' trademarks, shown small for identification), else the article's free image when it is a logo.
+Teams with no crest found show their flag. marks.json records each file and its licence.
 
 python -I scripts/fetch_marks.py badges    redoes only the badges marks.json records each file and its licence for the README.
 Commons and Wikipedia API calls ask for at most 25 titles at a time.
@@ -40,12 +40,16 @@ def slug(s):
 
 def api(base, **p):
     url = base + urllib.parse.urlencode(dict(p, format='json', formatversion=2))
-    for k in range(4):
+    for k in range(6):
         try:
-            return json.load(urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent': UA}), timeout=60))
+            r = json.load(urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent': UA}), timeout=60))
+            if 'error' in r:
+                raise RuntimeError(r['error'].get('code'))
+            return r
         except Exception as e:
             print('retry', k + 1, e, file=sys.stderr)
-            time.sleep(5 * (k + 1))
+            time.sleep(10 * (k + 1))
+    print('GAVE UP', url[:120], file=sys.stderr)
     return {}
 
 
@@ -54,17 +58,17 @@ def chunks(xs, n=25):
         yield xs[i:i + n]
 
 
-def imageinfo(titles, **size):
+def imageinfo(titles, base=COMMONS, **size):
     """Commons file info for these File: titles (after redirects), keyed by the title asked for"""
     out = {}
     for part in chunks(titles):
-        r = api(COMMONS, action='query', titles='|'.join(part), redirects=1, prop='imageinfo',
+        r = api(base, action='query', titles='|'.join(part), redirects=1, prop='imageinfo',
                 iiprop='url|extmetadata', iiextmetadatafilter='LicenseShortName|Artist', **size).get('query', {})
         back = {}
         for m in r.get('normalized', []) + r.get('redirects', []):
             back[m['to']] = back.get(m['from'], m['from'])
         for pg in r.get('pages', []):
-            if pg.get('missing') or not pg.get('imageinfo'):
+            if not pg.get('imageinfo'):   # a Commons file seen from Wikipedia is 'missing' locally but has imageinfo
                 continue
             ii = pg['imageinfo'][0]
             md = ii.get('extmetadata', {})
@@ -119,32 +123,56 @@ for n in ([] if ONLY_BADGES else NAMES):
     time.sleep(0.5)
 print('flags', len(marks['flags']), 'of', len(NAMES))
 
-# ---- badges: the team article's infobox image, if it is a Commons (free) file and not just the flag
-art = {n: ARTICLE.get(n, f'{n} national football team') for n in NAMES}
-page_img = {}
-for part in chunks(list(art.values())):
-    r = api(ENWP, action='query', titles='|'.join(part), redirects=1, prop='pageprops', ppprop='page_image_free').get('query', {})
+# ---- badges: the crest in each team's English Wikipedia infobox (page_image, often a non-free file there; the
+# federations' trademarks, shown small for identification), else the article's free image if it is a logo
+LOGOISH = re.compile(r'crest|badge|logo|emblem|escudo|shield|insignia|federation|association|federa|verband|union', re.I)
+# the team article's free image is the crest itself for these (the shirt emblem, for Turkey and Poland)
+FREE_OK = {'Greece', 'Albania', 'Jamaica', 'North Korea', 'French Guiana', 'Kosovo', 'Turkey', 'Poland'}
+# where the team article has no crest, the federation's article
+FED = {'Hungary': 'Hungarian Football Federation', 'Switzerland': 'Swiss Football Association', 'Israel': 'Israel Football Association',
+       'Vietnam': 'Vietnam Football Federation', 'Pakistan': 'Pakistan Football Federation', 'Niger': 'Nigerien Football Federation',
+       'Belarus': 'Football Federation of Belarus', 'Andorra': 'Andorran Football Federation', 'Liechtenstein': 'Liechtenstein Football Association',
+       'Eritrea': 'Eritrean National Football Federation', 'Zanzibar': 'Zanzibar Football Association'}
+def variants(n):
+    base = [ARTICLE[n]] if n in ARTICLE else [f'{n} national football team', f"{n} men's national football team", f'{n} national soccer team', f"{n} men's national soccer team"]
+    return base + ([FED[n]] if n in FED else [])
+props = {}   # title asked -> (page_image, page_image_free)
+titles = sorted({t for n in NAMES for t in variants(n)})
+for part in chunks(titles):
+    r = api(ENWP, action='query', titles='|'.join(part), redirects=1, prop='pageprops', ppprop='page_image|page_image_free').get('query', {})
     back = {}
     for m in r.get('normalized', []) + r.get('redirects', []):
         back[m['to']] = back.get(m['from'], m['from'])
     for pg in r.get('pages', []):
-        img = pg.get('pageprops', {}).get('page_image_free')
-        if img:
+        pp = pg.get('pageprops', {})
+        if pp.get('page_image') or pp.get('page_image_free'):
             t = pg['title']
+            asked = [k for k, v in back.items() if v and (k == t)]
             while t in back and back[t] != t:
                 t = back[t]
-            page_img[t] = img
+            props[t] = (pp.get('page_image'), pp.get('page_image_free'))
+            props[pg['title']] = props[t]
     time.sleep(1)
-want = {n: 'File:' + page_img[a].replace('_', ' ') for n, a in art.items() if a in page_img}
-want = {n: f for n, f in want.items() if re.search(r'crest|badge|logo|emblem|escudo|shield|insignia', f, re.I) and not re.match(r'File:Flag', f, re.I)}
-print('free badge candidates', len(want), sorted(want.values())[:200])
-info = imageinfo(sorted(set(want.values())), iiurlheight=96)
+def pick(n):
+    for t in variants(n):
+        if t in props:
+            img, free = props[t]
+            if img and not re.match(r'(Flag|Roundel|Coat|Herb|Crown)', img, re.I) and (LOGOISH.search(img) or img.lower().endswith(('.svg', '.png'))):
+                return 'File:' + img.replace('_', ' ')
+            if free and (n in FREE_OK or LOGOISH.search(free) and not re.match(r'(Flag|Coat|Herb)', free, re.I)):
+                return 'File:' + free.replace('_', ' ')
+    return None
+want = {n: pick(n) for n in NAMES}
+print('no crest found:', [n for n, f in want.items() if not f])
+want = {n: f for n, f in want.items() if f}
+info = imageinfo(sorted(set(want.values())), base=ENWP, iiurlheight=96)
 for n, f in want.items():
     hit = info.get(f)
-    if not hit:
-        continue   # not on Commons: a non-free crest, left out
+    if not hit or not hit['thumb']:
+        print('no file', n, f)
+        continue
     if save(hit['thumb'], f'badges/{slug(n)}.png', (64, 64)):
         marks['badges'][slug(n)] = {k: hit[k] for k in ('file', 'lic', 'by')}
     time.sleep(0.5)
-print('badges', len(marks['badges']), 'of', len(NAMES), '| articles with a free image', len(page_img))
+print('badges', len(marks['badges']), 'of', len(NAMES))
 json.dump(marks, open('marks.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
