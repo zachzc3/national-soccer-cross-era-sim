@@ -24,7 +24,7 @@ COUNTRY = {'England': ['United Kingdom'], 'Scotland': ['United Kingdom'], 'Wales
            'Ivory Coast': ["Côte d'Ivoire", 'Ivory Coast'], 'Hong Kong': ["People's Republic of China", 'Hong Kong'],
            'Taiwan': ['Taiwan', 'Republic of China'], 'Palestine': ['State of Palestine', 'Palestine'], 'Israel': ['Israel', 'State of Palestine'],
            'Swaziland': ['Eswatini'], 'Burma': ['Myanmar'], 'Ceylon': ['Sri Lanka'], 'Dahomey': ['Benin'],
-           'Upper Volta': ['Burkina Faso'], 'Rhodesia': ['Zimbabwe'], 'Ethiopia': ['Ethiopia', 'Eritrea'], 'Sudan': ['Sudan', 'South Sudan']}
+           'Upper Volta': ['Burkina Faso'], 'Tahiti': ['France', 'French Polynesia'], 'New Caledonia': ['France', 'New Caledonia'], 'United Arab Republic': ['Egypt'], 'Rhodesia': ['Zimbabwe'], 'Ethiopia': ['Ethiopia', 'Eritrea'], 'Sudan': ['Sudan', 'South Sudan']}
 
 
 def get(params):

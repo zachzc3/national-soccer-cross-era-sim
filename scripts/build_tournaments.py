@@ -43,6 +43,7 @@ NOBRACKET = {('ca', 1925), ('ca', 1989), ('ca', 1991), ('af', 1976), ('gc', 1963
 # the name an edition goes by, where it is not the year it began
 LABEL = {('eu', 2021): '2020 (2021)', ('af', 2022): '2021 (2022)', ('af', 2024): '2023 (2024)', ('as', 2024): '2023 (2024)',
          ('ca', 1936): '1937'}
+HOST = {('eu', 2021): '11 countries', ('eu', 1988): 'West Germany', ('eu', 1976): 'Yugoslavia'}
 WCHOST = {1974: 'West Germany', 2002: 'South Korea and Japan', 2026: 'United States, Canada and Mexico'}
 
 # results.csv city (as written there) -> Wikidata venue label(s) of that edition, where the names don't line up
@@ -90,12 +91,17 @@ QK = {q: c[0] for c in COMPS for q in c[3]}
 with open(os.path.join(RAW, 'intl', 'results.csv'), encoding='utf-8') as f:
     PLACES = {x for r in csv.DictReader(f) for x in (r['city'], r['country'])}
 PLACES |= {'South America', 'Europe', 'Africa', 'Asia', 'Oceania', 'North America'}
+PLACEPT = {}
 # ---- venues
 venues, vix, by_ed = [], {}, collections.defaultdict(list)
 for b in json.load(open(os.path.join(RAW, 'wc', 'wd_venues_all.json'), encoding='utf-8'))['results']['bindings']:
     k = QK[b['comp']['value'].rsplit('/', 1)[1]]
     m = re.search(r'(\d{4})', b['edLabel']['value'])
-    if not m or 'coord' not in b or (k, int(m.group(1)), b['vLabel']['value']) in DROP or b['vLabel']['value'] in PLACES:
+    if not m or 'coord' not in b or (k, int(m.group(1)), b['vLabel']['value']) in DROP:
+        continue
+    if b['vLabel']['value'] in PLACES:
+        # a host city, not a ground: its point can still place that edition's games in it
+        PLACEPT[(k, int(m.group(1)), b['vLabel']['value'])] = [round(float(x), 4) for x in re.findall(r'-?[\d.]+', b['coord']['value'])[:2]]
         continue
     y, qid = int(m.group(1)), b['v']['value'].rsplit('/', 1)[1]
     lon, lat = map(float, re.findall(r'-?[\d.]+', b['coord']['value'])[:2])
@@ -126,6 +132,18 @@ cf = os.path.join(RAW, 'wc', 'wd_cities.json')
 if os.path.exists(cf):
     for k, v in json.load(open(cf, encoding='utf-8')).items():
         CITY[k] = v
+# cities the Wikidata search didn't settle, placed by hand (lon, lat)
+for k_, v_ in {'Ba|Fiji': [177.67, -17.53], 'Kuwait City|Kuwait': [47.98, 29.37], 'Saint Paul|United States': [-93.09, 44.95],
+               'San Fernando|Trinidad and Tobago': [-61.47, 10.28], 'San José|Jamaica': [-84.09, 9.93],   # San José, Costa Rica (2019 Gold Cup)
+               'San-Pédro|Ivory Coast': [-6.64, 4.75], 'Santa Cruz|Bolivia': [-63.18, -17.78], 'Victoria|Canada': [-123.37, 48.43]}.items():
+    CITY.setdefault(k_, v_)
+# host cities that Wikidata lists as an edition's location stand in where the city lookup found nothing
+for (day_, h_, a_), (c, co) in city.items():
+    yr = (N0 + datetime.timedelta(days=day_)).year
+    for k in QK.values():
+        for yy in (yr, yr - 1):
+            if (k, yy, c) in PLACEPT and f'{c}|{co}' not in CITY:
+                CITY[f'{c}|{co}'] = PLACEPT[(k, yy, c)]
 
 
 # Wikidata names some editions for the year they were due rather than played (Euro 2020 in 2021, AFCON 2021 in
@@ -322,7 +340,7 @@ for k, name, tnames, _ in COMPS:
             losers = {x for r in sf for x in (r[1], r[2]) if x != wn(r)}
             third = next((i for i in range(len(rows) - 2, -1, -1) if {rows[i][1], rows[i][2]} == losers), None)
         hosts = [c for c, n in ctry.most_common() if c and n >= max(3, len(rows) // 8)]
-        host = WCHOST.get(y) if k == 'wc' and y in WCHOST else ' and '.join(hosts[:3]) or (ctry.most_common(1)[0][0] if ctry else '')
+        host = HOST.get((k, y)) or WCHOST.get(y) if (k, y) in HOST or (k == 'wc' and y in WCHOST) else ' and '.join(hosts[:3]) or (ctry.most_common(1)[0][0] if ctry else '')
         seen[y] += 1
         eid, lab = (str(y), LABEL.get((k, y), str(y))) if seen[y] == 1 else (f'{y}-{seen[y]}', f'{y} ({host})')
         E.append({'y': y, 'id': eid, 'lab': lab, 'host': host, 'champ': ch[2] if ch else None, 'rr': bool(ch and ch[4]), 'R': R,
