@@ -126,6 +126,17 @@ footer{color:var(--mute);font-size:13px}
 .mapfig path,.mapfig circle{vector-effect:non-scaling-stroke}
 .zbtn{position:absolute;top:8px;right:8px;display:flex;flex-direction:column;gap:4px;z-index:1}
 .zbtn button{min-height:34px;width:34px;padding:0;font-size:18px;line-height:1;background:var(--card)}
+.pitch{width:100%;max-width:520px;display:block;margin:0 auto}
+.pitch .pl{font:600 12px Barlow;fill:var(--ink)}.pitch .ps{font:500 10.5px Barlow;fill:var(--mute)}
+.clist{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px}
+.rdg{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.rdg .gp{border:1px solid var(--line);border-radius:8px;padding:10px}
+.rdg h3{font:700 15px Barlow;margin:0 0 6px;text-transform:uppercase;letter-spacing:.04em}
+.rdg table{width:100%;font-size:13.5px}.rdg td{padding:3px 4px}
+.rdg tr.tm{cursor:pointer}.rdg tr.tm:hover td{background:color-mix(in srgb,var(--ink) 6%,transparent)}
+.rdg tr.pick td{background:color-mix(in srgb,var(--acc) 28%,transparent)}
+.rdg tr.q td:first-child{box-shadow:inset 3px 0 0 var(--acc)}
+.rdg .gs{font-size:12px;color:var(--mute);margin-top:6px;line-height:1.5}
 .lg{width:18px;height:18px;object-fit:contain;vertical-align:-4px;margin-right:6px}
 .blg{width:56px;height:56px;object-fit:contain;filter:drop-shadow(0 2px 2px rgba(0,0,0,.35));margin-bottom:6px;display:block}
 .tm.b .blg{margin-left:auto}
@@ -140,13 +151,13 @@ footer{color:var(--mute);font-size:13px}
 @media(max-width:760px){.pick,.teams,.grid2{grid-template-columns:minmax(0,1fr)}.vs{padding:0;text-align:center}.tm.b{grid-template-columns:minmax(0,1fr) auto;text-align:left}.tm.b .sc{order:0}.facts,.facts.six{grid-template-columns:repeat(2,minmax(0,1fr))}table{font-size:13px}.efig{height:320px}}
 </style>
 <script>/* bump DATA_V whenever a .json data file changes, so browsers fetch the new copy */
-const DATA_V='20261212f';</script>
+const DATA_V='20261213a';</script>
 </head>
 <body>
 <header class="band" style="padding-bottom:0"><div class="wrap">
 <h1 id="h1">Any team, any season, one pitch</h1>
 <p class="lede" id="lede"></p>
-<nav class="tabs" aria-label="Views"><a href="#sim">Head to head</a><a href="#elo">Elo by team</a><a href="#team">Team history</a><a href="#season">Year</a><a href="#cup">Tournaments</a><a href="#titles">Titles</a><a href="#upsets">Upsets</a><a href="#ratings">TV ratings</a><div class="seg mksw" id="mkSeg" role="group" aria-label="Show flags or badges"><button data-v="f" aria-pressed="true">Flags</button><button data-v="b" aria-pressed="false">Badges</button></div><a class="xsite" href="https://zachzc3.github.io/soccer-cross-era-sim/">Club soccer ↗</a></nav>
+<nav class="tabs" aria-label="Views"><a href="#sim">Head to head</a><a href="#elo">Elo by team</a><a href="#team">Team history</a><a href="#season">Year</a><a href="#cup">Tournaments</a><a href="#titles">Titles</a><a href="#upsets">Upsets</a><a href="#alt">Old borders</a><a href="#redraw">Redraw</a><a href="#ratings">TV ratings</a><div class="seg mksw" id="mkSeg" role="group" aria-label="Show flags or badges"><button data-v="f" aria-pressed="true">Flags</button><button data-v="b" aria-pressed="false">Badges</button></div><a class="xsite" href="https://zachzc3.github.io/soccer-cross-era-sim/">Club soccer ↗</a></nav>
 </div></header>
 
 <!-- ============ HEAD TO HEAD ============ -->
@@ -302,6 +313,23 @@ const DATA_V='20261212f';</script>
 <div class="card" style="margin-top:20px" id="uChartCard"><h2>How often the underdog wins</h2><div class="fig" style="height:300px"><svg id="uChart" role="img" aria-label="Underdog win share by season"></svg><div class="tip" id="uTip" hidden></div></div><p class="note">Share of decided league games won by the side Elo gave under a 50% chance, by season, all five leagues.</p></div>
 </div></main>
 
+<main class="band" style="padding-top:0" id="vAlt" hidden><div class="wrap">
+<div class="ectl"><div class="grow"><label for="alK">Old borders</label><select id="alK"></select></div><div class="sm"><label for="alY">Year</label><select id="alY" data-cal="1"></select></div></div>
+<p class="note" id="alBlurb" style="font-size:15px;max-width:820px"></p>
+<div class="grid2"><div class="card"><h2 id="alH">Starting XI</h2><div id="alSum" class="note" style="font-size:14px;margin:0 0 10px"></div><div id="alPitch"></div><h2 style="font-size:20px;margin-top:14px">Bench</h2><div id="alBench" class="clist"></div><p class="note" id="alNote"></p></div>
+<div class="card"><h2>Against the world that year</h2><div class="scroll"><table id="alVs"></table></div><p class="note" id="alVsNote"></p><p id="alWC" style="margin-top:12px"></p></div></div>
+</div></main>
+
+<main class="band" style="padding-top:0" id="vRd" hidden><div class="wrap">
+<div class="ectl"><div><label for="rdY">World Cup</label><select id="rdY" style="width:auto"></select></div><div class="grow"><label for="rdAlt">Old-borders team</label><select id="rdAlt"></select></div>
+<div><label>Draw</label><div class="seg" id="rdDraw"><button data-v="real" aria-pressed="true">Real groups</button><button data-v="seed" aria-pressed="false">Seeded</button><button data-v="rand" aria-pressed="false">Random</button></div></div>
+<div><label>&nbsp;</label><button id="rdPlay">Play it</button></div><div><label>&nbsp;</label><button id="rdRun">Run 10,000 times</button></div></div>
+<p class="note" id="rdNote" style="max-width:900px"></p>
+<div class="card" style="margin-top:20px"><h2>Groups</h2><div id="rdGroups" class="rdg"></div><p class="note">Tap one team, then another, to swap them. Groups play a round robin; ties go on goal difference, then goals.</p></div>
+<div class="card" style="margin-top:20px" id="rdKoCard" hidden><h2 id="rdKoH">Knockout</h2><div id="rdKo"></div><p class="note" id="rdKoNote"></p></div>
+<div class="card" style="margin-top:20px" id="rdOddsCard" hidden><h2>10,000 tournaments with these groups</h2><div class="scroll"><table id="rdOdds"></table></div><p class="note">Each game is drawn from both teams' Elo before the tournament, as on the head-to-head page; the host gets home advantage. Level knockout games go to extra time, then penalties (a coin toss).</p></div>
+</div></main>
+
 <footer class="band"><div class="wrap">
 <p>Internationals: <a href="https://github.com/martj42/international_results">martj42/international_results</a> by Mart Jürisoo (CC0). TV audiences: Wikipedia (CC BY-SA 4.0). Sources and method in the <a href="https://github.com/zachzc3/national-soccer-cross-era-sim">README</a>. Clubs are on the <a href="https://zachzc3.github.io/soccer-cross-era-sim/">club soccer simulator</a>; also the <a href="https://zachzc3.github.io/nfl-cross-era-sim/">NFL</a> and <a href="https://zachzc3.github.io/cfb-cross-era-sim/">college football</a> ones.</p>
 </div></footer>
@@ -347,7 +375,7 @@ const lsOf=(lg,s)=>CL.ls[lg+'|'+s];
 const nName=(i,y)=>{const n=NA.names[i];for(const [a,b,x] of (NAMEYR[n]||[]))if(y>=a&&y<=b)return x;return n};
 // flag or badge (the toggle by the tabs): a former name's flag in its years (Soviet Union), else the team's; no badge -> flag
 let MK={flags:{},badges:{}},mkMode=localStorage.getItem('mk')==='b'?'b':'f';
-const mkSrc=(i,y)=>{const own=slug(NA.names[i]),s=slug(nName(i,y??2026));const b=mkMode==='b'&&(MK.badges[s]?s:MK.badges[own]?own:null);if(b)return `badges/${b}.png?v=${DATA_V}`;const f=MK.flags[s]?s:MK.flags[own]?own:null;return f?`flags/${f}.png?v=${DATA_V}`:null};
+const mkSrc=(i,y)=>{if(i>=1000)return null;const own=slug(NA.names[i]),s=slug(nName(i,y??2026));const b=mkMode==='b'&&(MK.badges[s]?s:MK.badges[own]?own:null);if(b)return `badges/${b}.png?v=${DATA_V}`;const f=MK.flags[s]?s:MK.flags[own]?own:null;return f?`flags/${f}.png?v=${DATA_V}`:null};
 const mk=(i,y)=>{const s=mkSrc(i,y);return s?`<img class="lg mk" src="${s}" alt="" loading="lazy">`:''};
 const nlink=(i,y)=>mk(i,y)+`<a class="tlk" href="#${y!=null?`season/n/${slug(NA.names[i])}/${y}`:`team/n/${slug(NA.names[i])}`}">${esc(nName(i,y??2026))}</a>`;
 const ord=n=>n+(['th','st','nd','rd'][(n%100-20)%10]||['th','st','nd','rd'][n%100]||'th');
@@ -375,8 +403,8 @@ Promise.all([J('meta.json'),nations(),J('marks.json').catch(()=>null)]).then(([m
   init();
 }).catch(e=>{$('status').textContent='Could not load the data: '+e.message;console.error(e)});
 
-const VIEWS={sim:'vSim',elo:'vElo',team:'vTeam',season:'vSeason',cup:'vWC',ratings:'vRat',titles:'vTit',upsets:'vUp'};
-const H1={cup:'Tournaments',sim:'Any national team, any year, one pitch',elo:'Elo by team, every international since 1872',team:'Team history',season:'One year, game by game',ratings:'TV audiences',titles:'Titles',upsets:'Biggest upsets'};
+const VIEWS={alt:'vAlt',redraw:'vRd',sim:'vSim',elo:'vElo',team:'vTeam',season:'vSeason',cup:'vWC',ratings:'vRat',titles:'vTit',upsets:'vUp'};
+const H1={alt:'What if the old borders had held?',redraw:'Redraw a World Cup',cup:'Tournaments',sim:'Any national team, any year, one pitch',elo:'Elo by team, every international since 1872',team:'Team history',season:'One year, game by game',ratings:'TV audiences',titles:'Titles',upsets:'Biggest upsets'};
 let LEDE={};
 function route(){
   const parts=location.hash.slice(1).split('/');let v=parts[0]||'sim';
@@ -387,7 +415,7 @@ function route(){
   for(const [k,id] of Object.entries(VIEWS))$(id).hidden=k!==v;
   for(const a of document.querySelectorAll('.tabs a'))a.getAttribute('href')==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');
   $('h1').textContent=H1[v];$('lede').textContent=LEDE[v];
-  ({sim:routeSim,elo:routeElo,team:routeTeam,season:routeSeason,cup:routeWC,ratings:routeTV,titles:routeTit,upsets:routeUp})[v](parts.slice(1));
+  ({sim:routeSim,elo:routeElo,team:routeTeam,season:routeSeason,cup:routeWC,ratings:routeTV,titles:routeTit,upsets:routeUp,alt:routeAlt,redraw:routeRd})[v](parts.slice(1));
 }
 function go(h){if(location.hash==='#'+h)route();else location.hash=h}
 function init(){
@@ -398,12 +426,14 @@ function init(){
   cup:'Every World Cup, Euro, Copa América, Africa Cup of Nations, Asian Cup, Gold Cup, Oceania Nations Cup and Confederations Cup: the knockout bracket, every game, and the grounds on a map.',
   ratings:'The most-watched football broadcasts in each country, from the national ratings lists.',
   titles:'The champions of the World Cup, Euros, Copa América, Africa Cup of Nations, Asian Cup, Gold Cup, Oceania Nations Cup and Confederations Cup.',
-  upsets:'The internationals Elo was surest about, and got wrong.'};
+  upsets:'The internationals Elo was surest about, and got wrong.',
+  alt:'Empires, unions and federations that broke up, picked as one team: the best XI from inside the old borders, any year, and how it would fare.',
+  redraw:'Shuffle any World Cup’s groups, or drop in an old-borders team, and play it again.'};
   const N=M.nations;$('mGames').textContent=N.games.toLocaleString();$('mTeams').textContent=N.teams.toLocaleString();$('mH').textContent=N.HFA;
   $('mC').textContent=M.c;$('mT').textContent=N.Tmodern.toFixed(2);
   $('thru').textContent=`Data runs through ${new Date(N.lastDate+'T12:00').toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})}.`;
   setSeg('mkSeg',mkMode);seg('mkSeg',v=>{mkMode=v;localStorage.setItem('mk',v);route()});
-  setupSim();setupElo();setupTeam();setupSeason();setupWC();setupTV();setupTit();setupUp();
+  setupSim();setupElo();setupTeam();setupSeason();setupWC();setupTV();setupTit();setupUp();setupAlt();setupRd();
   addEventListener('hashchange',route);route();
   addEventListener('resize',()=>{clearTimeout(window._rz);window._rz=setTimeout(()=>{if(!$('vElo').hidden)drawElo();if(!$('vSim').hidden&&lastSim)drawHist(lastSim)},150)});
 }
@@ -1127,6 +1157,166 @@ function drawUpChart(){
   svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=g;
   svg.onmousemove=e=>{const c=e.target.closest('[data-s]'),tip=$('uTip');if(!c){tip.hidden=true;return}const s=+c.dataset.s;tip.hidden=false;tip.innerHTML=`<b>${sLab(s)}</b>: underdogs won ${pct(by[s][0]/by[s][1])} of ${by[s][1]} decided games`;const bb=svg.parentNode.getBoundingClientRect();tip.style.left=Math.min(e.clientX-bb.left+12,bb.width-240)+'px';tip.style.top=Math.max(0,e.clientY-bb.top-50)+'px'};
   svg.onmouseleave=()=>$('uTip').hidden=true;
+}
+/* ---------------- old borders ---------------- */
+let ALT=null;
+const POSN=['GK','DF','MF','FW'];
+function poisP(l,k){let p=Math.exp(-l);for(let i=1;i<=k;i++)p*=l/i;return p}
+function wdlP(ea,eb,T,H){const sg=1/(1+Math.exp(-(ea-eb+(H||0))/M.c)),la=T*sg,lb=T*(1-sg);let w=0,d=0,l=0;
+  for(let i=0;i<=12;i++){const pi=poisP(la,i);for(let j=0;j<=12;j++){const q=pi*poisP(lb,j);if(i>j)w+=q;else if(i<j)l+=q;else d+=q}}return[w,d,l]}
+const altU=k=>ALT.unions.find(u=>u.k===k);
+async function loadAlt(){if(!ALT)ALT=await J('alt.json');return ALT}
+function setupAlt(){
+  $('alK').onchange=()=>go(`alt/${$('alK').value}/${$('alY').value}`);
+  $('alY').onchange=()=>go(`alt/${$('alK').value}/${$('alY').value}`);
+}
+async function routeAlt(p){
+  if(!ALT){$('alH').textContent='Loading…';await loadAlt();$('alK').innerHTML=ALT.unions.map(u=>`<option value="${u.k}">${esc(u.name)}</option>`).join('')}
+  const u=altU(p[0])||ALT.unions[0],Y=ALT.y[u.k],ys=Object.keys(Y).map(Number);
+  let y=+p[1];if(!Y[y])y=ys.includes(2022)?2022:ys[ys.length-1];
+  $('alK').value=u.k;yearOptions($('alY'),ys,y);$('alY').value=y;
+  const [E,bm,be,xi,bench,teams]=Y[y];
+  $('alBlurb').innerHTML=`${esc(u.blurb)} Members: ${u.members.map(i=>mk(i,y)+esc(nName(i,y))).join(', ')}.`;
+  $('alH').textContent=`${u.name}, ${y}`;
+  const up=E-be;
+  $('alSum').innerHTML=`Elo <b>${E}</b>: ${esc(nName(bm,y))}’s ${be}${up>0?` plus ${up} from the pick of the rest`:', and the rest add nothing it lacks'}. Players from ${teams.length} team${teams.length>1?'s':''}: ${teams.map(i=>mk(i,y)+esc(nName(i,y))).join(', ')}.`;
+  // pitch, 4-3-3, keeper at the bottom
+  const W=520,H=560,rowsY=[505,385,250,110],lines=[[],[],[],[]];xi.forEach(r=>lines[r[2]].push(r));
+  let s=`<rect x="6" y="6" width="${W-12}" height="${H-12}" rx="10" fill="color-mix(in srgb,#2f8f4e 16%,transparent)" stroke="var(--line)"/><line x1="6" x2="${W-6}" y1="${H/2}" y2="${H/2}" stroke="var(--line)"/><circle cx="${W/2}" cy="${H/2}" r="52" fill="none" stroke="var(--line)"/><rect x="${W/2-110}" y="${H-96}" width="220" height="90" fill="none" stroke="var(--line)"/><rect x="${W/2-110}" y="6" width="220" height="90" fill="none" stroke="var(--line)"/>`;
+  lines.forEach((L,c)=>L.forEach((r,j)=>{const x=W*(j+1)/(L.length+1),yy=rowsY[c],ms=mkSrc(r[1],y),nm=ALT.names[r[0]];
+    s+=`<g>${ms?`<image href="${ms}" x="${x-14}" y="${yy-34}" width="28" height="22"/>`:`<circle cx="${x}" cy="${yy-23}" r="9" fill="var(--acc)"/>`}<text class="pl" x="${x}" y="${yy+(c===0?-2:0)}" text-anchor="middle"${nm.length>17?` textLength="${Math.min(W/(L.length+1)-6,nm.length*6.2)}" lengthAdjust="spacingAndGlyphs"`:''}>${esc(nm)}</text><text class="ps" x="${x}" y="${yy+13}" text-anchor="middle">${POSN[c]} · ${esc(nName(r[1],y))} · ${r[3]} caps</text></g>`}));
+  $('alPitch').innerHTML=`<svg class="pitch" viewBox="0 0 ${W} ${H}" role="img" aria-label="Starting eleven">${s}</svg>`;
+  $('alBench').innerHTML=bench.map(r=>`<span>${mk(r[1],y)}${esc(ALT.names[r[0]])} <small style="color:var(--mute)">${POSN[r[2]]}, ${r[3]} caps</small></span>`).join('');
+  $('alNote').textContent='The pool is every player capped by a member team, or born in a member country, who was in the national side that year (from Wikidata). Each player rates as his own team’s Elo that year, plus up to 60 for a regular or minus up to 60 for a fringe player, by caps; the XI is the best 4-3-3 by that rating. Caps are career totals, and where Wikidata has none they are estimated from the years in the side.';
+  // against the strongest real teams of that year
+  const T=NA.T[y]||2.7,mem=new Set(u.members);
+  const real=NA.years.filter(r=>r[1]===y&&r[2]+r[3]+r[4]>0).sort((a,b)=>b[8]-a[8]);
+  const rank=real.filter(r=>!mem.has(r[0])&&r[8]>E).length+1;
+  const opp=[...real.filter(r=>!mem.has(r[0])).slice(0,12),...real.filter(r=>mem.has(r[0])).slice(0,6)];
+  $('alVs').innerHTML=`<thead><tr><th class="l">Opponent (${y})</th><th>Elo</th><th>Win</th><th>Draw</th><th>Loss</th></tr></thead><tbody>${opp.map(r=>{const [w,d,l]=wdlP(E,r[8],T,0);return `<tr><td class="l">${nlink(r[0],y)}${mem.has(r[0])?' <span class="badge">member</span>':''}</td><td>${fmtE(r[8])}</td><td>${pct(w)}</td><td>${pct(d)}</td><td>${pct(l)}</td></tr>`}).join('')}</tbody>`;
+  $('alVsNote').textContent=`On neutral ground, from Elo, with ${T.toFixed(2)} goals a game (that year’s average). At ${E}, ${u.name} would have ranked ${ord(rank)} in the world at the end of ${y}, among the teams outside the union.`;
+  const wcs=(WCD?WCD:await J('tournaments.json').then(d=>(WCD=WCD||d))).comps.find(c=>c.k==='wc').eds.filter(e=>e.y>=y-2&&e.y<=y+2&&ALT.y[u.k][e.y]);
+  $('alWC').innerHTML=wcs.length?wcs.map(e=>`<a class="tlk" href="#redraw/${e.y}/${u.k}">Put ${esc(u.name)} in the ${e.y} World Cup →</a>`).join('<br>'):'';
+}
+
+/* ---------------- World Cup redraw ---------------- */
+let RD=null;
+const RNAMES=['Final','Semi-finals','Quarter-finals','Round of 16','Round of 32','Round of 64'];
+const GRPL='ABCDEFGHIJKLMNOP';
+function setupRd(){
+  $('rdY').onchange=()=>go(`redraw/${$('rdY').value}/${$('rdAlt').value||'-'}`);
+  $('rdAlt').onchange=()=>go(`redraw/${$('rdY').value}/${$('rdAlt').value||'-'}`);
+  seg('rdDraw',v=>{rdDraw(v);rdShowGroups()});
+  $('rdPlay').onclick=()=>rdPlayOnce();
+  $('rdRun').onclick=()=>rdRunMany();
+  $('rdGroups').onclick=e=>{const tr=e.target.closest('tr.tm');if(!tr)return;const t=+tr.dataset.t;
+    if(RD.pick==null){RD.pick=t}else if(RD.pick===t){RD.pick=null}else{const a=RD.pick,b=t;RD.groups=RD.groups.map(g=>g.map(x=>x===a?b:x===b?a:x));RD.pick=null;RD.res=null;setSeg('rdDraw','');$('rdKoCard').hidden=$('rdOddsCard').hidden=true}
+    rdShowGroups()};
+}
+const rdName=t=>t>=1000?'★ '+ALT.unions[t-1000].name:nName(t,RD.y);
+const rdMk=t=>t>=1000?'<span class="lg" style="display:inline-block;text-align:center">★</span>':mk(t,RD.y);
+async function routeRd(p){
+  if(!WCD)WCD=await J('tournaments.json');await loadAlt();
+  const eds=WCD.comps.find(c=>c.k==='wc').eds;
+  if(!$('rdY').options.length)$('rdY').innerHTML=[...eds].reverse().map(e=>`<option value="${e.y}">${e.y} · ${esc(e.host)}</option>`).join('');
+  const e=eds.find(x=>x.y===+p[0])||eds.filter(x=>x.games.length>40).pop(),y=e.y;
+  const altOk=ALT.unions.filter(u=>ALT.y[u.k][y]);
+  $('rdAlt').innerHTML=`<option value="">None</option>`+altOk.map(u=>`<option value="${u.k}">${esc(u.name)} (Elo ${ALT.y[u.k][y][0]})</option>`).join('');
+  const ak=altOk.find(u=>u.k===p[1])?p[1]:'';
+  $('rdY').value=y;$('rdAlt').value=ak;
+  // the field and each team's Elo before its first game of the tournament
+  const G=e.games,field=[...new Set(G.flatMap(g=>[g[1],g[2]]))],d0=G[0][0],dN=G[G.length-1][0],elo={};
+  for(const g of NA.games){if(g[0]<d0||g[0]>dN)continue;for(const [t,pre] of [[g[1],g[7]],[g[2],g[8]]])if(elo[t]==null&&field.includes(t))elo[t]=pre}
+  for(const t of field)if(elo[t]==null)elo[t]=(NX[t+'|'+y]||[0,0,0,0,0,0,0,1500])[7];
+  const hosts=field.filter(t=>e.host.includes(nName(t,y))||e.host.includes(NA.names[t]));
+  // the real first-round groups: each team's first m games outside the knockout bracket
+  const ko=new Set();const walk=n=>{if(!n)return;(n.g||[]).forEach(i=>ko.add(i));(n.k||[]).forEach(walk)};walk(e.bracket);if(e.third!=null)ko.add(e.third);
+  const gi=G.map((g,i)=>i).filter(i=>!ko.has(i)),cnt={};for(const i of gi)for(const t of [G[i][1],G[i][2]])cnt[t]=(cnt[t]||0)+1;
+  const m=Math.min(...field.map(t=>cnt[t]||0)),seen={},par={};const f=x=>par[x]===x?x:(par[x]=f(par[x]));field.forEach(t=>par[t]=t);
+  for(const i of gi){const [a,b]=[G[i][1],G[i][2]];if((seen[a]||0)<m&&(seen[b]||0)<m){seen[a]=(seen[a]||0)+1;seen[b]=(seen[b]||0)+1;par[f(a)]=f(b)}}
+  const comp={};for(const t of field)(comp[f(t)]=comp[f(t)]||[]).push(t);
+  let real=Object.values(comp);if(m<1||real.some(c=>c.length<3||c.length>6))real=null;
+  if(real)real.sort((a,b)=>Math.min(...a.map(t=>G.findIndex(g=>g[1]===t||g[2]===t)))-Math.min(...b.map(t=>G.findIndex(g=>g[1]===t||g[2]===t))));
+  RD={y,e,field,elo,hosts,real,pick:null,res:null,alt:ak,note:''};
+  // an old-borders team takes the place of its members (or of the weakest team), the freed places go to the best teams left out
+  if(ak){const u=altU(ak),id=1000+ALT.unions.indexOf(u),mem=new Set(u.members),inF=field.filter(t=>mem.has(t));
+    RD.elo[id]=ALT.y[ak][y][0];
+    let out=inF.length?inF:[field.slice().sort((a,b)=>elo[a]-elo[b])[0]];
+    const keep=field.filter(t=>!out.includes(t)),need=field.length-keep.length-1;
+    const pool=NA.years.filter(r=>r[1]===y&&!mem.has(r[0])&&!field.includes(r[0])&&r[2]+r[3]+r[4]>0).sort((a,b)=>b[7]-a[7]).slice(0,need).map(r=>r[0]);
+    pool.forEach(t=>RD.elo[t]=(NX[t+'|'+y]||[])[7]||1500);
+    const swap=new Map();swap.set(out[0],id);out.slice(1).forEach((t,j)=>pool[j]!=null&&swap.set(t,pool[j]));
+    RD.field=[...keep,id,...pool.slice(0,need)];
+    if(RD.real)RD.real=RD.real.map(g=>g.map(t=>swap.has(t)?swap.get(t):t));
+    RD.note=`${u.name} takes the place of ${inF.length?inF.map(t=>esc(nName(t,y))).join(', '):esc(nName(out[0],y))+', the weakest team in the field'}${pool.length?`; the freed places go to the best-rated teams that missed out: ${pool.slice(0,need).map(t=>esc(nName(t,y))).join(', ')}`:''}. `}
+  const n=RD.field.length;RD.G=RD.real?RD.real.length:Math.max(2,Math.round(n/4));
+  RD.K=1<<Math.ceil(Math.log2(2*RD.G));RD.thirds=RD.K-2*RD.G;
+  $('rdDraw').querySelector('[data-v=real]').hidden=!RD.real;
+  rdDraw(RD.real?'real':'seed');setSeg('rdDraw',RD.real?'real':'seed');
+  $('rdNote').innerHTML=RD.note+`${n} teams in ${RD.G} groups; the top two${RD.thirds?` and the ${RD.thirds} best third-placed teams`:''} go into ${RD.K===8?'an':'a'} ${RD.K}-team knockout. Seeded draws put the host${RD.hosts.length>1?'s':''} and the best-rated teams in pot 1, one team from each pot per group.`;
+  $('rdKoCard').hidden=$('rdOddsCard').hidden=true;rdShowGroups();
+}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function rdDraw(v){
+  const {G}=RD,f=RD.field;RD.pick=null;RD.res=null;$('rdKoCard').hidden=$('rdOddsCard').hidden=true;
+  if(v==='real'&&RD.real){RD.groups=RD.real.map(g=>g.slice());return}
+  const gs=Array.from({length:G},()=>[]);
+  if(v==='rand'){shuffle(f.slice()).forEach((t,i)=>gs[i%G].push(t))}
+  else{const hosts=RD.hosts.filter(t=>f.includes(t)),rest=f.filter(t=>!hosts.includes(t)).sort((a,b)=>RD.elo[b]-RD.elo[a]),order=[...hosts,...rest];
+    for(let p=0;p*G<order.length;p++){const pot=order.slice(p*G,(p+1)*G);const slots=shuffle([...Array(G).keys()]);
+      if(p===0){const h=pot.filter(t=>hosts.includes(t));h.forEach((t,j)=>gs[j].push(t));const others=shuffle(pot.filter(t=>!hosts.includes(t)));others.forEach((t,j)=>gs[h.length+j].push(t))}
+      else{const free=shuffle(pot);free.forEach((t,j)=>gs[slots[j]].push(t))}}}
+  RD.groups=gs;
+}
+function rdGame(a,b,ko){const T=NA.T[RD.y]||2.7,H=(RD.hosts.includes(a)?1:0)-(RD.hosts.includes(b)?1:0);
+  const D=RD.elo[a]-RD.elo[b]+H*M.nations.HFA,sg=1/(1+Math.exp(-D/M.c)),la=T*sg,lb=T*(1-sg);let x=pois(la),y=pois(lb),pen=0;
+  if(ko&&x===y){x+=pois(la/3);y+=pois(lb/3);if(x===y)pen=Math.random()<.5?1:2}return[x,y,pen]}
+const seedOrder=K=>{let s=[1];while(s.length<K){const n=s.length*2;s=s.flatMap(x=>[x,n+1-x])}return s};
+function rdTourn(rec){
+  const tabs=RD.groups.map((g,gi)=>{const t=new Map(g.map(x=>[x,{t:x,p:0,w:0,d:0,l:0,f:0,a:0,r:Math.random()}])),games=[];
+    for(let i=0;i<g.length;i++)for(let j=i+1;j<g.length;j++){const [x,y]=rdGame(g[i],g[j],false),A=t.get(g[i]),B=t.get(g[j]);A.f+=x;A.a+=y;B.f+=y;B.a+=x;
+      if(x>y){A.p+=3;A.w++;B.l++}else if(y>x){B.p+=3;B.w++;A.l++}else{A.p++;B.p++;A.d++;B.d++}if(rec)games.push([g[i],g[j],x,y])}
+    const st=[...t.values()].sort((p,q)=>q.p-p.p||(q.f-q.a)-(p.f-p.a)||q.f-p.f||q.r-p.r);return{st,games,gi}});
+  const cmp=(p,q)=>q.p-p.p||(q.f-q.a)-(p.f-p.a)||q.f-p.f||q.r-p.r;
+  const W=tabs.map(x=>x.st[0]),R=tabs.map(x=>x.st[1]),th=tabs.map(x=>x.st[2]).filter(Boolean).sort(cmp).slice(0,RD.thirds);
+  let slots;const G=RD.G,K=RD.K;
+  if(!RD.thirds&&(G&(G-1))===0){slots=[];for(let i=0;i<G;i+=2)slots.push(W[i].t,R[i+1].t);for(let i=0;i<G;i+=2)slots.push(W[i+1].t,R[i].t)}
+  else{const seeds=[...W.slice().sort(cmp),...R.slice().sort(cmp),...th].map(x=>x.t);slots=seedOrder(K).map(s=>seeds[s-1])}
+  const q=new Set(slots);
+  // knockout rounds; nodes for the bracket drawing
+  let lvl=slots.map(t=>({t})),Gs=[],depth=0;
+  while(lvl.length>1){depth++;const nx=[];for(let i=0;i<lvl.length;i+=2){const a=lvl[i].t,b=lvl[i+1].t,[x,y,pen]=rdGame(a,b,true);const w=x>y||(x===y&&pen===1)?a:b;
+      let node={t:w};if(rec){Gs.push([depth,a,b,x,y,pen]);node={t:w,g:[Gs.length-1],w,k:depth>1?[lvl[i],lvl[i+1]]:[]}}else node.d=depth;nx.push(node)}
+    if(!rec)for(const n of nx)(rdTourn.reach[n.t]=rdTourn.reach[n.t]||[])[depth]=(rdTourn.reach[n.t][depth]||0)+1;
+    lvl=nx}
+  return{tabs,q,champ:lvl[0].t,root:lvl[0],Gs,W:W.map(x=>x.t)}
+}
+rdTourn.reach={};
+function rdShowGroups(){
+  const res=RD.res;
+  $('rdGroups').innerHTML=RD.groups.map((g,gi)=>{const tb=res?res.tabs[gi]:null;const rows=tb?tb.st:g.map(t=>({t}));
+    return `<div class="gp"><h3>Group ${GRPL[gi]}</h3><table><tbody>${rows.map(r=>`<tr class="tm${RD.pick===r.t?' pick':''}${res&&res.q.has(r.t)?' q':''}" data-t="${r.t}"><td class="l">${rdMk(r.t)}${esc(rdName(r.t))}</td>${tb?`<td>${r.w}–${r.d}–${r.l}</td><td>${r.f}–${r.a}</td><td><b>${r.p}</b></td>`:`<td style="color:var(--mute)">${fmtE(RD.elo[r.t])}</td>`}</tr>`).join('')}</tbody></table>${tb?`<div class="gs">${tb.games.map(([a,b,x,y])=>`${esc(rdName(a))} ${x}–${y} ${esc(rdName(b))}`).join('<br>')}</div>`:''}</div>`}).join('');
+}
+function rdPlayOnce(){
+  const res=rdTourn(true);RD.res=res;rdShowGroups();
+  const R=Math.log2(RD.K),e={y:RD.y,lab:String(RD.y),R,rounds:RNAMES.slice(0,R).reverse(),bracket:res.root,third:null};
+  const G=res.Gs.map(g=>[0,g[1],g[2],g[3],g[4],g[5]]);
+  const oldC=WCC,oldS=WCST;WCC=WCD.comps.find(c=>c.k==='wc');WCST=res.Gs.map(g=>e.rounds[g[0]-1]);
+  let svg=wcBracket(e,G,rdName);WCC=oldC;WCST=oldS;
+  svg=svg.replace(/<tspan x="[^"]*" dy="13" class="bh2">[^<]*<\/tspan>/g,'').replace(/ · [^<]*?(?=<\/tspan><\/text><\/g>)/,'');
+  $('rdKo').innerHTML=svg;$('rdKoCard').hidden=false;
+  $('rdKoH').textContent=`Knockout: ${rdName(res.champ)} win the ${RD.y} World Cup`;
+  $('rdKoNote').textContent='One draw of chance; press Play it again for another, or run 10,000 for the odds.';
+}
+function rdRunMany(){
+  const N=10000,grp={},thr={},champ={},R=Math.log2(RD.K);rdTourn.reach={};
+  for(let i=0;i<N;i++){const r=rdTourn(false);r.W.forEach(t=>grp[t]=(grp[t]||0)+1);r.q.forEach(t=>thr[t]=(thr[t]||0)+1);champ[r.champ]=(champ[r.champ]||0)+1}
+  const reach=rdTourn.reach,teams=RD.groups.flat().sort((a,b)=>(champ[b]||0)-(champ[a]||0)||RD.elo[b]-RD.elo[a]);
+  // reach[t][d]: won d knockout games; reaching round d+1
+  const cols=[];for(let d=0;d<R;d++)cols.push(d===0?`Reach ${RNAMES[R-1].replace('Round of','last')}`:d===R-1?'Reach final':`Reach ${RNAMES[R-1-d].toLowerCase().replace('round of','last')}`);
+  $('rdOdds').innerHTML=`<thead><tr><th class="l">Team</th><th>Group</th><th>Elo</th><th>Win group</th><th>Through</th>${cols.slice(1).map(c=>`<th>${c}</th>`).join('')}<th>Champion</th></tr></thead><tbody>${teams.map(t=>{const gi=RD.groups.findIndex(g=>g.includes(t)),rr=reach[t]||[];
+    return `<tr><td class="l">${rdMk(t)}${esc(rdName(t))}</td><td>${GRPL[gi]}</td><td>${fmtE(RD.elo[t])}</td><td>${pct((grp[t]||0)/N)}</td><td>${pct((thr[t]||0)/N)}</td>${cols.slice(1).map((c,j)=>`<td>${pct((rr[j+1]||0)/N)}</td>`).join('')}<td><b>${pct((champ[t]||0)/N)}</b></td></tr>`}).join('')}</tbody>`;
+  $('rdOddsCard').hidden=false;$('rdOddsCard').scrollIntoView({behavior:'smooth',block:'start'});
 }
 </script>
 </body>
