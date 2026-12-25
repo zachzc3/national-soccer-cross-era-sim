@@ -133,7 +133,7 @@ footer{color:var(--mute);font-size:13px}
 .tlk{color:inherit;text-decoration:none}.tlk:hover{text-decoration:underline}
 .clist{display:flex;flex-wrap:wrap;gap:6px}.clist a{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:16px;padding:2px 10px;text-decoration:none;color:var(--ink);font-size:14px;background:var(--card)}.clist a:hover{border-color:var(--acc)}
 .mapfig{position:relative;border:1px solid var(--line);border-radius:8px;background:var(--card);overflow:hidden}
-.mapfig svg{cursor:grab;touch-action:none}.mapfig svg:active{cursor:grabbing}
+.mapfig svg{cursor:grab;touch-action:pan-y}.mapfig svg:active{cursor:grabbing}
 .mapfig path,.mapfig circle{vector-effect:non-scaling-stroke}
 .zbtn{position:absolute;top:8px;right:8px;display:flex;flex-direction:column;gap:4px;z-index:1}
 .zbtn button{min-height:34px;width:34px;padding:0;font-size:18px;line-height:1;background:var(--card)}
@@ -1124,7 +1124,7 @@ async function routeWC(p){
 }
 async function drawWCMap(fit){
   const gg=await wcGeo(),e=WCE,C=WCC,all=segv('wcAll')==='a',V=WCD.venues;
-  if(!$('wcMap').dataset.ok){$('wcMap').innerHTML=`<g class="zg"><g>${gg.svg}</g><g id="wcDots"></g></g>`;$('wcMap').dataset.ok=1;WCD.k=1;WCD.fit=zoomable('wcMap',k=>{WCD.k=k;rescale('#wcDots circle',k)},960,500);
+  if(!$('wcMap').dataset.ok){$('wcMap').innerHTML=`<g class="zg"><g>${gg.svg}</g><g id="wcDots"></g></g>`;$('wcMap').dataset.ok=1;WCD.k=1;WCD.fit=zoomable('wcMap',k=>{WCD.k=k;rescale('#wcDots circle',k)},960,500,true);
     $('wcMap').onclick=ev=>{const c=ev.target.closest('[data-v]');if(c)wcVenue(+c.dataset.v)};
     $('wcMap').onmousemove=ev=>{const c=ev.target.closest('[data-v]'),tip=$('wcTip');if(!c){tip.hidden=true;return}const i=+c.dataset.v,v=wcPl(i),ys=wcYrs(i);tip.hidden=false;tip.innerHTML=`<b>${esc(v.nm)}</b><br>${esc(v.city)}${ys.length?' · '+ys.join(', '):''}`;const bb=$('wcMap').parentNode.getBoundingClientRect();tip.style.left=Math.min(ev.clientX-bb.left+12,bb.width-240)+'px';tip.style.top=Math.max(0,ev.clientY-bb.top-50)+'px'};
     $('wcMap').onmouseleave=()=>$('wcTip').hidden=true}
@@ -1136,7 +1136,7 @@ async function drawWCMap(fit){
   $('wcDots').innerHTML=list.map(i=>{const v=wcPl(i),p=gg.proj(v.ll);const val=all?wcYrs(i).length:n[i];const r=3+7*Math.sqrt(val/mx);const on=all?wcYrs(i).includes(e.y):true;const col=hot&&hot.has(i)?'var(--acc)':on?'var(--c1)':'var(--draw)';
     return `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" data-r="${r.toFixed(2)}" r="${(r/Math.sqrt(WCD.k||1)).toFixed(2)}" fill="${v.c?'var(--card)':col}" fill-opacity="${on?.85:.45}" stroke="${v.c?col:'var(--card)'}" stroke-width="${v.c?2:1}" data-v="${i}" style="cursor:pointer"/>`}).join('');
   const nc=list.filter(i=>i<0).length;
-  $('wcMapNote').textContent=all?`All ${list.length} grounds on record for the ${C.eds.length} editions, sized by how many each hosted; this edition’s are blue. Scroll or pinch to zoom, drag to pan.`:
+  $('wcMapNote').textContent=all?`All ${list.length} grounds on record for the ${C.eds.length} editions, sized by how many each hosted; this edition’s are blue. Scroll or pinch to zoom, drag to pan (two fingers on a phone).`:
     `The ${list.length} places of ${wcName(C.k,e)}, sized by games. Tap one for its games; scroll or pinch to zoom, drag to pan.`+(nc?` Hollow rings are cities whose ground isn’t on record.`:'')+(shared.size?' * The data names only the city, so a city’s games count for each of its grounds.':'');
   const rows=(all?list.slice().sort((a,b)=>wcYrs(b).length-wcYrs(a).length):list.slice().sort((a,b)=>n[b]-n[a]));
   $('wcVenTbl').innerHTML=`<thead><tr><th class="l">Ground</th><th class="l">City</th><th>${all?'Editions':'Games'}</th></tr></thead><tbody>${rows.map(i=>{const v=wcPl(i);return `<tr data-v="${i}" class="${hot&&hot.has(i)?'sel':''}"><td class="l">${v.c?'—':esc(v.nm)}</td><td class="l">${esc(v.c?v.nm+', '+WCD.cities[-1-i][1]:v.city)}</td><td>${all?wcYrs(i).join(', '):n[i]+(shared.has(i)?'*':'')}</td></tr>`}).join('')}</tbody>`;
@@ -1151,9 +1151,10 @@ function wcVenue(v){const P=wcPl(v),e=WCE,C=WCC;const here=e.games.map((g,i)=>[g
 
 /* ---------------- map zoom ---------------- */
 // wheel or pinch to zoom, drag to pan; dots shrink as you zoom so close grounds separate
-function zoomable(svgId,onK,W=800,H=760){
+function zoomable(svgId,onK,W=800,H=760,two=false){   // two: always two fingers, for a map that opens zoomed in
   const svg=d3.select('#'+svgId),g=svg.select('g.zg');
-  const z=d3.zoom().scaleExtent([1,40]).translateExtent([[0,0],[W,H]]).on('zoom',e=>{g.attr('transform',e.transform);onK(e.transform.k)});
+  // One finger scrolls the page until the map is zoomed in; two fingers always work the map.
+  const z=d3.zoom().scaleExtent([1,40]).translateExtent([[0,0],[W,H]]).filter(e=>e.touches?e.touches.length>1||!two&&d3.zoomTransform(svg.node()).k>1.01:(!e.ctrlKey||e.type==='wheel')&&!e.button).on('zoom',e=>{svg.style('touch-action',!two&&e.transform.k>1.01?'none':'pan-y');g.attr('transform',e.transform);onK(e.transform.k)});
   svg.call(z).on('dblclick.zoom',null);
   const box=document.createElement('div');box.className='zbtn';
   box.innerHTML='<button aria-label="Zoom in">+</button><button aria-label="Zoom out">−</button><button aria-label="Reset zoom" style="font-size:14px">⟲</button>';
