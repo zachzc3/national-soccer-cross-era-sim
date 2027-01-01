@@ -85,3 +85,7 @@ Bump `DATA_V` in `index.html` whenever a data file changes, so browsers fetch th
 - Every team's Elo is on one scale, but comparing eras assumes the world's average team stayed equally good.
 - Women's internationals are not in the data.
 - Old-borders XIs are only as good as Wikidata: caps are missing for nearly a third of player spells, some positions are missing or generic, and a few spells have no years. Club strength covers the five big leagues only.
+
+## Watch a game
+
+Under the odds, **Watch a game** plays one simulated game attack by attack, with extra time and penalties in a knockout, sped up to between 30 seconds and 15 minutes. It uses the same expected scores as the 10,000 games. The player is shared by all the simulators: `live-game.js` in the zachzc3.github.io repository, loaded from `/live-game.js`.

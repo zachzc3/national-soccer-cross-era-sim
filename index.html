@@ -174,6 +174,7 @@ const DATA_V='20261213a';</script>
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <script defer src="/projects.js" data-project="In"></script>
+<script src="/live-game.js?v=1"></script>
 </head>
 <body>
 <header class="band" style="padding-bottom:0"><div class="wrap">
@@ -550,6 +551,7 @@ function runSim(){
   if(ko){$('fX').textContent=`${pct(et/N)} / ${pct(pen/N)}`;$('fXL').textContent='Extra time / penalties'}else{$('fX').textContent=pct(btts/N);$('fXL').textContent='Both teams score'}
   $('board').hidden=$('detail').hidden=false;$('status').hidden=true;
   lastSim={gd,a,b,cA,cB};drawHist(lastSim);
+  window.LiveGame&&LiveGame.setup({sport:'soccer',names:[a.nm,b.nm],years:[a.y,b.y],labels:[a,b].map(x=>x.c?sLab(x.y):x.y),colors:[cA,cB],exp:[lA,lB],ko});
   $('scores').innerHTML=`<thead><tr><th class="l">Score (A–B)</th><th>Share</th></tr></thead><tbody>${top.slice(0,8).map(([k,v])=>`<tr><td class="l">${k.replace('-','–')}</td><td>${pct(v/N)}</td></tr>`).join('')}</tbody>`;
   let rows;
   if(simMode==='c'){
